@@ -1,7 +1,17 @@
-import { preferences } from '@kit.ArkData';
-import { common } from '@kit.AbilityKit';
-import { DeviceCodeInfo, DevicePollResult, GitHubUser } from '../model/Models';
-import { GitHub } from './GitHub';
+import {
+  preferences
+} from '@kit.ArkData';
+import {
+  common
+} from '@kit.AbilityKit';
+import {
+  DeviceCodeInfo,
+  DevicePollResult,
+  GitHubUser
+} from '../model/Models';
+import {
+  GitHub
+} from './GitHub';
 
 const STORE_NAME: string = 'komi_auth';
 const KEY_TOKEN: string = 'github_token_v1';

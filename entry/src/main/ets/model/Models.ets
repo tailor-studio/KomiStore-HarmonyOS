@@ -2,17 +2,8 @@
  * 数据模型与通用格式化工具
  */
 
-export const COLOR_BG: string = '#0B0F14';
-export const COLOR_SURFACE: string = '#161C24';
-export const COLOR_CARD: string = '#1E262F';
-export const COLOR_CARD_LIGHT: string = '#28323D';
-export const COLOR_ACCENT: string = '#A9D6F5';
-export const COLOR_ACCENT_DARK: string = '#0F5E7A';
-export const COLOR_TEXT: string = '#F2F5F8';
-export const COLOR_TEXT_DIM: string = '#9AA7B4';
-export const COLOR_OK: string = '#3FB950';
-export const COLOR_BAD: string = '#F85149';
-export const COLOR_WARN: string = '#D29922';
+/* 主题颜色由 resources/base（浅色）与 resources/dark（深色）的 color.json 提供，
+ * 通过 $r('app.color.xxx') 引用，可随系统或手动主题自动切换。 */
 
 export const BACKEND_BASE: string = 'https://api.github-store.org/v1';
 
@@ -202,6 +193,8 @@ export interface Settings {
   selectedMirrorId: string;
   /** 用户自定义代理，每行一个，支持 {url} 或 {ghpath} 占位符 */
   customProxies: string;
+  /** 外观主题：system=跟随系统，light=浅色，dark=深色 */
+  themeMode: string;
 }
 
 export type DownloadStatus = 'waiting' | 'running' | 'verifying' | 'done' | 'failed' | 'canceled';
@@ -332,7 +325,8 @@ export function defaultSettings(): Settings {
     mirrorEnabled: true,
     autoMode: true,
     selectedMirrorId: 'gh-proxy.com',
-    customProxies: ''
+    customProxies: '',
+    themeMode: 'system'
   };
 }
 
@@ -341,7 +335,8 @@ export function cloneSettings(s: Settings): Settings {
     mirrorEnabled: s.mirrorEnabled,
     autoMode: s.autoMode,
     selectedMirrorId: s.selectedMirrorId,
-    customProxies: s.customProxies
+    customProxies: s.customProxies,
+    themeMode: s.themeMode === undefined || s.themeMode === '' ? 'system' : s.themeMode
   };
 }
 

@@ -1,21 +1,47 @@
-import { common } from '@kit.AbilityKit';
-import { display, window } from '@kit.ArkUI';
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import { BusinessError } from '@kit.BasicServicesKit';
-import { Api } from '../service/Api';
-import { DownloadManager } from '../service/DownloadManager';
-import { GitHub } from '../service/GitHub';
-import { GitHubAuth } from '../service/GitHubAuth';
-import { HealthStore, MirrorTester } from '../service/Mirrors';
-import { MirrorFeed } from '../service/MirrorFeed';
-import { SettingsStore } from '../service/SettingsStore';
-import { PrivacyStore } from '../service/PrivacyStore';
-import { Translator } from '../service/Translator';
+import {
+  common,
+  ConfigurationConstant
+} from '@kit.AbilityKit';
+import {
+  display,
+  window
+} from '@kit.ArkUI';
+import {
+  hilog
+} from '@kit.PerformanceAnalysisKit';
+import {
+  BusinessError
+} from '@kit.BasicServicesKit';
+import {
+  Api
+} from '../service/Api';
+import {
+  DownloadManager
+} from '../service/DownloadManager';
+import {
+  GitHub
+} from '../service/GitHub';
+import {
+  GitHubAuth
+} from '../service/GitHubAuth';
+import {
+  HealthStore,
+  MirrorTester
+} from '../service/Mirrors';
+import {
+  MirrorFeed
+} from '../service/MirrorFeed';
+import {
+  SettingsStore
+} from '../service/SettingsStore';
+import {
+  PrivacyStore
+} from '../service/PrivacyStore';
+import {
+  Translator
+} from '../service/Translator';
 import {
   Asset,
-  COLOR_ACCENT,
-  COLOR_BG,
-  COLOR_TEXT_DIM,
   DownloadItem,
   ForkResult,
   GitHubUser,
@@ -27,16 +53,36 @@ import {
   cloneSettings,
   emptyRepo
 } from '../model/Models';
-import { SearchView } from '../view/SearchView';
-import { DownloadsView } from '../view/DownloadsView';
-import { SettingsView } from '../view/SettingsView';
-import { RepoDetailView } from '../view/RepoDetailView';
-import { DownloadPicker } from '../view/DownloadPicker';
-import { GitHubLoginPanel } from '../view/GitHubLoginPanel';
-import { MyView } from '../view/MyView';
-import { InAppBrowserView } from '../view/InAppBrowserView';
-import { PrivacyDialog } from '../view/PrivacyDialog';
-import { DocView } from '../view/DocView';
+import {
+  SearchView
+} from '../view/SearchView';
+import {
+  DownloadsView
+} from '../view/DownloadsView';
+import {
+  SettingsView
+} from '../view/SettingsView';
+import {
+  RepoDetailView
+} from '../view/RepoDetailView';
+import {
+  DownloadPicker
+} from '../view/DownloadPicker';
+import {
+  GitHubLoginPanel
+} from '../view/GitHubLoginPanel';
+import {
+  MyView
+} from '../view/MyView';
+import {
+  InAppBrowserView
+} from '../view/InAppBrowserView';
+import {
+  PrivacyDialog
+} from '../view/PrivacyDialog';
+import {
+  DocView
+} from '../view/DocView';
 
 const TAB_TITLES: string[] = ['搜索', '下载', '设置', '我的'];
 
@@ -123,6 +169,7 @@ struct Index {
     PrivacyStore.init(c);
     SettingsStore.init(c);
     this.settings = SettingsStore.get();
+    this.applyTheme(this.settings.themeMode);
     // 延迟到首帧渲染之后再读取并写入安全区高度，确保状态更新能触发界面重排
     setTimeout(() => {
       this.loadSafeArea(c);
@@ -879,7 +926,7 @@ struct Index {
     try {
       const ok: boolean = await DownloadManager.exportFile(id, c);
       if (ok) {
-        this.toast('已导出到所选位置');
+        this.toast('已保存到手机，并已清理应用内缓存');
       }
     } catch (e) {
       const err = e as Error;
@@ -900,13 +947,83 @@ struct Index {
   private onSettingsChange(s: Settings): void {
     SettingsStore.save(s);
     this.settings = s;
+    this.applyTheme(s.themeMode);
   }
 
   private onSettingsReset(): void {
     const d: Settings = SettingsStore.reset();
     this.settings = d;
+    this.applyTheme(d.themeMode);
     this.toast('已恢复默认设置');
     this.runSpeedTest(false);
+  }
+
+  /** 应用外观主题：跟随系统 / 浅色 / 深色 */
+  private applyTheme(mode: string): void {
+    const c: common.UIAbilityContext | null = this.ctx;
+    if (c === null) {
+      return;
+    }
+    try {
+      let target: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
+      if (mode === 'light') {
+        target = ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT;
+      } else if (mode === 'dark') {
+        target = ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+      }
+      c.setColorMode(target);
+    } catch (e) {
+      // 设置颜色模式失败时保持当前外观
+    }
+    // 等系统完成资源切换后刷新窗口底色、状态栏和 README 的深浅色
+    setTimeout(() => {
+      this.refreshWindowTheme();
+    }, 80);
+    // 系统重建窗口装饰后再刷新一次，确保状态栏/导航条颜色同步
+    setTimeout(() => {
+      this.refreshWindowTheme();
+    }, 360);
+  }
+
+  /**
+   * 用明确的深/浅色值刷新窗口底色、状态栏与底部导航条。
+   * 不依赖 setColorMode 之后的资源异步切换，避免系统栏仍是旧主题的白色底色。
+   */
+  private refreshWindowTheme(): void {
+    const c: common.UIAbilityContext | null = this.ctx;
+    if (c === null) {
+      return;
+    }
+    const mode: string = this.settings.themeMode;
+    let dark: boolean = true;
+    if (mode === 'light') {
+      dark = false;
+    } else if (mode === 'dark') {
+      dark = true;
+    } else {
+      dark = c.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+    }
+    AppStorage.setOrCreate('isDarkTheme', dark);
+    const bg: string = dark ? '#0D1117' : '#F6F8FA';
+    const bar: string = dark ? '#161B22' : '#FFFFFF';
+    const content: string = dark ? '#FFFFFF' : '#000000';
+    window.getLastWindow(c).then((win: window.Window) => {
+      try {
+        win.setWindowBackgroundColor(bg);
+        win.setWindowSystemBarProperties({
+          statusBarColor: bg,
+          statusBarContentColor: content,
+          navigationBarColor: bar,
+          navigationBarContentColor: content
+        }).catch(() => {
+          // 忽略系统栏配色异常
+        });
+      } catch (e) {
+        // 忽略系统栏配色异常
+      }
+    }).catch(() => {
+      // 忽略窗口获取失败
+    });
   }
 
   private activeDownloadCount(): number {
@@ -931,36 +1048,51 @@ struct Index {
   @Builder
   TabBar() {
     Row() {
-      ForEach(TAB_TITLES, (title: string, index: number) => {
-        Column() {
-          Text(this.tab === index ? '●' : '○')
-            .fontSize(11)
-            .fontColor(this.tab === index ? COLOR_ACCENT : COLOR_TEXT_DIM)
-          Text(this.tabTitle(index))
-            .fontSize(12)
-            .fontWeight(this.tab === index ? FontWeight.Bold : FontWeight.Regular)
-            .fontColor(this.tab === index ? COLOR_ACCENT : COLOR_TEXT_DIM)
-            .margin({ top: 3 })
-        }
-        .layoutWeight(1)
-        .height('100%')
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => {
-          // 详情页/选线面板打开时忽略标签栏点击，防止触摸穿透把当前搜索页切走
-          if (this.detailVisible || this.pickerVisible || this.loginVisible || this.privacyVisible || this.docVisible) {
-            return;
+      Row() {
+        ForEach(TAB_TITLES, (title: string, index: number) => {
+          Column() {
+            Text(this.tab === index ? '●' : '○')
+              .fontSize(11)
+              .fontColor(this.tab === index ? $r('app.color.accent') : $r('app.color.text_dim'))
+            Text(this.tabTitle(index))
+              .fontSize(12)
+              .fontWeight(this.tab === index ? FontWeight.Bold : FontWeight.Regular)
+              .fontColor(this.tab === index ? $r('app.color.accent') : $r('app.color.text_dim'))
+              .margin({ top: 3 })
           }
-          this.backToDetailOnBack = false;
-          this.tab = index;
-          if (index === 3) {
-            this.myRefreshTick++;
-          }
-        })
-      }, (title: string, index: number) => title + '_' + this.tab.toString() + '_' + this.tabTitle(index))
+          .layoutWeight(1)
+          .height(46)
+          .margin({ left: index === 0 ? 0 : 4 })
+          .borderRadius(16)
+          .justifyContent(FlexAlign.Center)
+          .backgroundColor(this.tab === index ? $r('app.color.selected_bg') : Color.Transparent)
+          .scale({ x: this.tab === index ? 1 : 0.94, y: this.tab === index ? 1 : 0.94 })
+          .animation({ duration: 200, curve: Curve.EaseOut })
+          .onClick(() => {
+            // 详情页/选线面板打开时忽略标签栏点击，防止触摸穿透把当前搜索页切走
+            if (this.detailVisible || this.pickerVisible || this.loginVisible || this.privacyVisible || this.docVisible) {
+              return;
+            }
+            this.backToDetailOnBack = false;
+            animateTo({ duration: 220, curve: Curve.EaseOut }, () => {
+              this.tab = index;
+            });
+            if (index === 3) {
+              this.myRefreshTick++;
+            }
+          })
+        }, (title: string, index: number) => title + '_' + this.tab.toString() + '_' + this.tabTitle(index))
+      }
+      .width('100%')
+      .height(56)
+      .padding({ left: 6, right: 6 })
+      .backgroundColor($r('app.color.tab_bar'))
+      .borderRadius(22)
+      .border({ width: 1, color: $r('app.color.border') })
+      .shadow({ radius: 18, color: '#22000000', offsetY: 4 })
     }
     .width('100%')
-    .height(58)
-    .backgroundColor('#11171E')
+    .padding({ left: 12, right: 12, top: 4, bottom: 8 })
   }
 
   @Builder
@@ -976,7 +1108,10 @@ struct Index {
         })
           .width('100%')
           .height('100%')
-          .visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
+          .opacity(this.tab === 0 ? 1 : 0)
+          .translate({ y: this.tab === 0 ? 0 : 10 })
+          .animation({ duration: 200, curve: Curve.EaseOut })
+          .hitTestBehavior(this.tab === 0 ? HitTestMode.Default : HitTestMode.None)
           .enabled(this.tab === 0)
 
         DownloadsView({
@@ -1007,7 +1142,10 @@ struct Index {
         })
           .width('100%')
           .height('100%')
-          .visibility(this.tab === 1 ? Visibility.Visible : Visibility.None)
+          .opacity(this.tab === 1 ? 1 : 0)
+          .translate({ y: this.tab === 1 ? 0 : 10 })
+          .animation({ duration: 200, curve: Curve.EaseOut })
+          .hitTestBehavior(this.tab === 1 ? HitTestMode.Default : HitTestMode.None)
           .enabled(this.tab === 1)
 
         SettingsView({
@@ -1055,7 +1193,10 @@ struct Index {
         })
           .width('100%')
           .height('100%')
-          .visibility(this.tab === 2 ? Visibility.Visible : Visibility.None)
+          .opacity(this.tab === 2 ? 1 : 0)
+          .translate({ y: this.tab === 2 ? 0 : 10 })
+          .animation({ duration: 200, curve: Curve.EaseOut })
+          .hitTestBehavior(this.tab === 2 ? HitTestMode.Default : HitTestMode.None)
           .enabled(this.tab === 2)
 
         MyView({
@@ -1079,7 +1220,10 @@ struct Index {
         })
           .width('100%')
           .height('100%')
-          .visibility(this.tab === 3 ? Visibility.Visible : Visibility.None)
+          .opacity(this.tab === 3 ? 1 : 0)
+          .translate({ y: this.tab === 3 ? 0 : 10 })
+          .animation({ duration: 200, curve: Curve.EaseOut })
+          .hitTestBehavior(this.tab === 3 ? HitTestMode.Default : HitTestMode.None)
           .enabled(this.tab === 3)
       }
       .width('100%')
@@ -1140,6 +1284,8 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.translate({ x: 90 }))
+            .animation({ duration: 240, curve: Curve.EaseOut }))
           .enabled(!this.pickerVisible && !this.loginVisible && !this.inAppVisible)
       }
 
@@ -1158,6 +1304,8 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.translate({ y: 90 }))
+            .animation({ duration: 240, curve: Curve.EaseOut }))
           .enabled(!this.pickerVisible && !this.loginVisible)
       }
 
@@ -1184,6 +1332,8 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.translate({ y: 120 }))
+            .animation({ duration: 240, curve: Curve.EaseOut }))
       }
 
       if (this.loginVisible) {
@@ -1205,6 +1355,8 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.translate({ y: 120 }))
+            .animation({ duration: 240, curve: Curve.EaseOut }))
       }
 
       if (this.privacyVisible) {
@@ -1221,6 +1373,8 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.scale({ x: 0.94, y: 0.94 }))
+            .animation({ duration: 200, curve: Curve.EaseOut }))
       }
 
       if (this.docVisible) {
@@ -1233,10 +1387,12 @@ struct Index {
         })
           .width('100%')
           .height('100%')
+          .transition(TransitionEffect.opacity(0).combine(TransitionEffect.translate({ x: 90 }))
+            .animation({ duration: 240, curve: Curve.EaseOut }))
       }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_BG)
+    .backgroundColor($r('app.color.bg'))
   }
 }

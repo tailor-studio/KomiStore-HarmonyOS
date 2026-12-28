@@ -1,13 +1,4 @@
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
-  COLOR_WARN,
   DownloadItem,
   fileKind,
   formatSize
@@ -72,20 +63,20 @@ export struct DownloadsView {
     return '已取消';
   }
 
-  private statusColor(it: DownloadItem): string {
+  private statusColor(it: DownloadItem): ResourceColor {
     if (it.status === 'done') {
-      return COLOR_OK;
+      return $r('app.color.ok');
     }
     if (it.status === 'failed') {
-      return COLOR_BAD;
+      return $r('app.color.bad');
     }
     if (it.status === 'verifying') {
-      return COLOR_WARN;
+      return $r('app.color.warn');
     }
     if (it.status === 'canceled') {
-      return COLOR_TEXT_DIM;
+      return $r('app.color.text_dim');
     }
-    return COLOR_ACCENT;
+    return $r('app.color.accent');
   }
 
   private isActive(it: DownloadItem): boolean {
@@ -95,15 +86,23 @@ export struct DownloadsView {
   build() {
     Column() {
       Row() {
-        Text('下载管理')
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
-          .layoutWeight(1)
+        Column() {
+          Text('下载管理')
+            .fontSize(24)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text'))
+          Text('断点续传 · 多线路测速 · SHA-256 校验')
+            .fontSize(12)
+            .fontColor($r('app.color.text_dim'))
+            .margin({ top: 2 })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
         Button('镜像设置')
           .fontSize(13)
-          .fontColor(COLOR_ACCENT)
-          .backgroundColor(COLOR_CARD)
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.card'))
+          .border({ width: 1, color: $r('app.color.border') })
           .height(34)
           .padding({ left: 12, right: 12 })
           .borderRadius(17)
@@ -112,8 +111,9 @@ export struct DownloadsView {
           })
         Button('清理已结束')
           .fontSize(13)
-          .fontColor(COLOR_TEXT_DIM)
-          .backgroundColor(COLOR_CARD)
+          .fontColor($r('app.color.text_dim'))
+          .backgroundColor($r('app.color.card'))
+          .border({ width: 1, color: $r('app.color.border') })
           .height(34)
           .padding({ left: 12, right: 12 })
           .borderRadius(17)
@@ -129,20 +129,20 @@ export struct DownloadsView {
       Row() {
         Text(this.mirrorEnabled ? '⚡' : '○')
           .fontSize(16)
-          .fontColor(this.mirrorEnabled ? COLOR_ACCENT : COLOR_TEXT_DIM)
+          .fontColor(this.mirrorEnabled ? $r('app.color.accent') : $r('app.color.text_dim'))
         Column() {
           Text(this.mirrorEnabled
             ? (this.autoMode ? '镜像加速已开启 · 自动选择最快线路' : '镜像加速已开启 · 严格使用指定线路，不自动换线')
             : '镜像加速已关闭 · 全部直连 GitHub')
             .fontSize(13)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
           Text(this.mirrorEnabled
             ? (this.autoMode
               ? '点下载可查看启动测速的线路延时并选线；自动模式失败自动换线，支持多线程分段与断点续传。'
               : '点下载可查看启动测速的线路延时并选线；当前为手动模式：严格使用指定线路，不会自动换线，支持断点续传。')
             : '如果下载很慢或失败，建议到「设置」里开启镜像加速。')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 3 })
             .lineHeight(17)
         }
@@ -150,10 +150,11 @@ export struct DownloadsView {
         .margin({ left: 8 })
         .layoutWeight(1)
       }
-      .width('100%')
       .padding(12)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
+      .border({ width: 1, color: $r('app.color.border') })
       .borderRadius(14)
+      .width('92%')
       .alignItems(VerticalAlign.Top)
 
       if (this.items.length === 0) {
@@ -161,16 +162,16 @@ export struct DownloadsView {
           Text('还没有下载任务')
             .fontSize(16)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
           Text('在「搜索」里打开一个应用，点击资源右侧的「下载」即可开始')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .textAlign(TextAlign.Center)
             .margin({ top: 8, left: 30, right: 30 })
             .lineHeight(19)
-          Text('下载的文件保存在应用沙箱里，点「删除(含文件)」或「清理已结束」会连文件一起删掉，释放空间')
+          Text('下载的文件暂存在应用沙箱里，点「保存 / 另存为」保存到手机后会自动删除应用内副本；也可手动删除释放空间')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .textAlign(TextAlign.Center)
             .margin({ top: 10, left: 30, right: 30 })
             .lineHeight(18)
@@ -186,13 +187,13 @@ export struct DownloadsView {
                 Text(it.assetName)
                   .fontSize(15)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor(COLOR_TEXT)
+                  .fontColor($r('app.color.text'))
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .width('100%')
                 Text(it.repoFullName + (it.tag !== '' ? ' · ' + it.tag : '') + ' · ' + fileKind(it.assetName))
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_DIM)
+                  .fontColor($r('app.color.text_dim'))
                   .margin({ top: 4 })
                   .width('100%')
                   .maxLines(1)
@@ -201,8 +202,8 @@ export struct DownloadsView {
                 // 进度条
                 if (this.isActive(it) || it.status === 'done') {
                   Progress({ value: it.status === 'done' ? 100 : this.percent(it), total: 100, type: ProgressType.Linear })
-                    .color(it.status === 'done' ? COLOR_OK : COLOR_ACCENT)
-                    .backgroundColor(COLOR_CARD_LIGHT)
+                    .color(it.status === 'done' ? $r('app.color.ok') : $r('app.color.accent'))
+                    .backgroundColor($r('app.color.card_light'))
                     .width('100%')
                     .height(6)
                     .margin({ top: 10 })
@@ -210,23 +211,23 @@ export struct DownloadsView {
                   Row() {
                     Text(formatSize(it.received > 0 ? it.received : 0) + ' / ' + formatSize(it.total > 0 ? it.total : it.size))
                       .fontSize(12)
-                      .fontColor(COLOR_TEXT_DIM)
+                      .fontColor($r('app.color.text_dim'))
                     if (it.status === 'running') {
                       Text('· ' + formatSize(it.speed) + '/s')
                         .fontSize(12)
-                        .fontColor(COLOR_ACCENT)
+                        .fontColor($r('app.color.accent'))
                         .margin({ left: 6 })
                     }
                     if (it.status === 'running' && it.resumedBytes > 0) {
                       Text('· 已续传 ' + formatSize(it.resumedBytes))
                         .fontSize(12)
-                        .fontColor(COLOR_OK)
+                        .fontColor($r('app.color.ok'))
                         .margin({ left: 6 })
                     }
                     Blank()
                     Text((it.status === 'done' ? 100 : this.percent(it)).toString() + '%')
                       .fontSize(12)
-                      .fontColor(COLOR_TEXT_DIM)
+                      .fontColor($r('app.color.text_dim'))
                   }
                   .width('100%')
                   .margin({ top: 4 })
@@ -242,19 +243,27 @@ export struct DownloadsView {
                 if (it.status === 'failed' && it.error !== '') {
                   Text(it.error)
                     .fontSize(12)
-                    .fontColor(COLOR_BAD)
+                    .fontColor($r('app.color.bad'))
                     .width('100%')
                     .margin({ top: 4 })
                     .lineHeight(17)
                 }
 
-                if (!this.isActive(it)) {
+                if (it.status === 'done') {
+                      Text('保存到手机后会自动删除应用内副本，释放缓存')
+                        .fontSize(11)
+                        .fontColor($r('app.color.text_dim'))
+                        .width('100%')
+                        .margin({ top: 6 })
+                    }
+
+                    if (!this.isActive(it)) {
                   Row() {
                     if (it.status === 'failed' || it.status === 'canceled') {
                       Button('继续 / 重试')
                         .fontSize(13)
-                        .fontColor('#0B1F2A')
-                        .backgroundColor(COLOR_ACCENT)
+                        .fontColor($r('app.color.on_accent'))
+                        .backgroundColor($r('app.color.accent'))
                         .height(34)
                         .borderRadius(17)
                         .padding({ left: 16, right: 16 })
@@ -263,8 +272,8 @@ export struct DownloadsView {
                         })
                       Button('换线路')
                         .fontSize(13)
-                        .fontColor(COLOR_ACCENT)
-                        .backgroundColor(COLOR_CARD_LIGHT)
+                        .fontColor($r('app.color.accent'))
+                        .backgroundColor($r('app.color.card_light'))
                         .height(34)
                         .borderRadius(17)
                         .padding({ left: 14, right: 14 })
@@ -274,10 +283,10 @@ export struct DownloadsView {
                         })
                     }
                     if (it.status === 'done') {
-                      Button('导出 / 另存为')
+                      Button('保存 / 另存为')
                         .fontSize(13)
-                        .fontColor('#0B1F2A')
-                        .backgroundColor(COLOR_ACCENT)
+                        .fontColor($r('app.color.on_accent'))
+                        .backgroundColor($r('app.color.accent'))
                         .height(34)
                         .borderRadius(17)
                         .padding({ left: 16, right: 16 })
@@ -288,8 +297,8 @@ export struct DownloadsView {
                     Blank()
                     Button('删除(含文件)')
                       .fontSize(13)
-                      .fontColor(COLOR_TEXT_DIM)
-                      .backgroundColor(COLOR_CARD_LIGHT)
+                      .fontColor($r('app.color.text_dim'))
+                      .backgroundColor($r('app.color.card_light'))
                       .height(34)
                       .borderRadius(17)
                       .padding({ left: 14, right: 14 })
@@ -303,8 +312,8 @@ export struct DownloadsView {
                   Row() {
                     Button('测速换线')
                       .fontSize(13)
-                      .fontColor(COLOR_ACCENT)
-                      .backgroundColor(COLOR_CARD_LIGHT)
+                      .fontColor($r('app.color.accent'))
+                      .backgroundColor($r('app.color.card_light'))
                       .height(34)
                       .borderRadius(17)
                       .padding({ left: 16, right: 16 })
@@ -314,8 +323,8 @@ export struct DownloadsView {
                     Blank()
                     Button('取消')
                       .fontSize(13)
-                      .fontColor(COLOR_TEXT)
-                      .backgroundColor(COLOR_CARD_LIGHT)
+                      .fontColor($r('app.color.text'))
+                      .backgroundColor($r('app.color.card_light'))
                       .height(34)
                       .borderRadius(17)
                       .padding({ left: 18, right: 18 })
@@ -329,8 +338,10 @@ export struct DownloadsView {
               }
               .width('100%')
               .padding(14)
-              .backgroundColor(COLOR_CARD)
+              .backgroundColor($r('app.color.card'))
+              .border({ width: 1, color: $r('app.color.border') })
               .borderRadius(18)
+              .shadow({ radius: 14, color: '#14000000', offsetY: 3 })
               .alignItems(HorizontalAlign.Start)
             }
           }, (it: DownloadItem, index: number) => it.id + '_' + it.status + '_' + Math.floor(it.received / 1024).toString() + '_' + it.attempts.toString() + '_' + it.selection + '_' + it.mirrorId + '_' + Math.floor(it.resumedBytes / 1024).toString())
@@ -344,6 +355,6 @@ export struct DownloadsView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_SURFACE)
+    .backgroundColor($r('app.color.surface'))
   }
 }

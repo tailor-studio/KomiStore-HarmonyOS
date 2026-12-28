@@ -1,7 +1,18 @@
-import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
-import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
-import { BusinessError } from '@kit.BasicServicesKit';
+import {
+  AbilityConstant,
+  ConfigurationConstant,
+  UIAbility,
+  Want
+} from '@kit.AbilityKit';
+import {
+  hilog
+} from '@kit.PerformanceAnalysisKit';
+import {
+  window
+} from '@kit.ArkUI';
+import {
+  BusinessError
+} from '@kit.BasicServicesKit';
 
 const DOMAIN: number = 0x0001;
 const TAG: string = 'KomiStore';
@@ -23,7 +34,11 @@ export default class EntryAbility extends UIAbility {
       }
       try {
         const win: window.Window = windowStage.getMainWindowSync();
-        win.setWindowBackgroundColor('#0B0F14');
+        const dark: boolean = this.context.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+        const bgColor: string = dark ? '#0D1117' : '#F6F8FA';
+        const barColor: string = dark ? '#161B22' : '#FFFFFF';
+        const barText: string = dark ? '#FFFFFF' : '#000000';
+        win.setWindowBackgroundColor(bgColor);
         // 退出沉浸式全屏：让窗口内容避开顶部状态栏与底部导航条，状态栏正常显示
         win.setWindowLayoutFullScreen(false).catch((e: BusinessError) => {
           hilog.warn(DOMAIN, TAG, 'setWindowLayoutFullScreen failed: %{public}s', JSON.stringify(e));
@@ -35,12 +50,12 @@ export default class EntryAbility extends UIAbility {
         win.setSpecificSystemBarEnabled('navigationIndicator', true).catch((e: BusinessError) => {
           hilog.warn(DOMAIN, TAG, 'enable navigation bar failed: %{public}s', JSON.stringify(e));
         });
-        // 状态栏/导航条配色：深色底 + 白色图标文字，图标清晰可见
+        // 状态栏/导航条先按系统深浅色初始化，进入 Index 后再按用户主题设置刷新
         win.setWindowSystemBarProperties({
-          statusBarColor: '#0B0F14',
-          statusBarContentColor: '#FFFFFF',
-          navigationBarColor: '#11171E',
-          navigationBarContentColor: '#FFFFFF'
+          statusBarColor: bgColor,
+          statusBarContentColor: barText,
+          navigationBarColor: barColor,
+          navigationBarContentColor: barText
         }).catch((e: BusinessError) => {
           hilog.warn(DOMAIN, TAG, 'setWindowSystemBarProperties failed: %{public}s', JSON.stringify(e));
         });

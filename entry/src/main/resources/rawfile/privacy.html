@@ -22,6 +22,18 @@
   a { color: #7CC4FA; word-break: break-all; }
   .note { background: #131C26; border: 1px solid #263241; border-radius: 10px; padding: 10px 12px; margin: 12px 0; color: #C9D4DF; font-size: 13px; }
   footer { margin-top: 28px; color: #8B98A5; font-size: 12px; }
+  @media (prefers-color-scheme: light) {
+    :root { color-scheme: light; }
+    body { background: #ffffff; color: #1f2328; }
+    .meta, footer { color: #59636e; }
+    h2 { border-left-color: #0969da; }
+    p, li { color: #1f2328; }
+    th, td { border-color: #d1d9e0; }
+    th { background: #f6f8fa; color: #1f2328; }
+    code { background: #eff1f3; color: #0550ae; }
+    a { color: #0969da; }
+    .note { background: #f6f8fa; border-color: #d1d9e0; color: #1f2328; }
+  }
 </style>
 </head>
 <body>

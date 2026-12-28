@@ -1,5 +1,9 @@
-import { http } from '@kit.NetworkKit';
-import { BusinessError } from '@kit.BasicServicesKit';
+import {
+  http
+} from '@kit.NetworkKit';
+import {
+  BusinessError
+} from '@kit.BasicServicesKit';
 
 export interface HttpTextResult {
   status: number;

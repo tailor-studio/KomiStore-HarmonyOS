@@ -1,15 +1,12 @@
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
   Repo
 } from '../model/Models';
-import { GitHub } from '../service/GitHub';
-import { RepoCard } from './RepoCard';
+import {
+  GitHub
+} from '../service/GitHub';
+import {
+  RepoCard
+} from './RepoCard';
 
 /**
  * 底栏「我的」页面：
@@ -198,14 +195,14 @@ export struct MyView {
       Text('登录 GitHub')
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
+        .fontColor($r('app.color.text'))
         .width('100%')
         .textAlign(TextAlign.Center)
         .margin({ top: 14 })
 
       Text('使用 GitHub 网页授权登录，不需要手动创建或粘贴 Token。登录后可以查看你 Star 和 Fork 的仓库，并在仓库详情页使用 Star / Fork / Watch。')
         .fontSize(13)
-        .fontColor(COLOR_TEXT_DIM)
+        .fontColor($r('app.color.text_dim'))
         .width('100%')
         .lineHeight(20)
         .textAlign(TextAlign.Center)
@@ -214,8 +211,8 @@ export struct MyView {
       Button('GitHub 网页登录')
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#0B1F2A')
-        .backgroundColor(COLOR_ACCENT)
+        .fontColor($r('app.color.on_accent'))
+        .backgroundColor($r('app.color.accent'))
         .height(44)
         .borderRadius(22)
         .width('100%')
@@ -227,30 +224,32 @@ export struct MyView {
       Column() {
         Text('· 查看「Star 的仓库」与「Fork 的仓库」')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
         Text('· 在仓库详情页点 Star、Fork、Watch')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 4 })
         Text('· 登录后搜索接口限额更高')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 4 })
       }
       .width('100%')
       .padding(14)
-      .backgroundColor(COLOR_CARD_LIGHT)
+      .backgroundColor($r('app.color.card_light'))
       .borderRadius(14)
       .margin({ top: 16 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
     .padding(20)
-    .backgroundColor(COLOR_CARD)
+    .backgroundColor($r('app.color.card'))
     .borderRadius(20)
+    .border({ width: 1, color: $r('app.color.border') })
+    .shadow({ radius: 16, color: '#14000000', offsetY: 4 })
     .alignItems(HorizontalAlign.Center)
   }
 
@@ -283,11 +282,11 @@ export struct MyView {
           Text('@' + this.githubLogin)
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .width('100%')
           Text(this.githubName !== '' ? this.githubName : '已通过 GitHub 网页登录')
             .fontSize(12)
-            .fontColor(COLOR_OK)
+            .fontColor($r('app.color.ok'))
             .width('100%')
             .margin({ top: 3 })
         }
@@ -297,8 +296,8 @@ export struct MyView {
 
         Button('退出')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
-          .backgroundColor(COLOR_CARD_LIGHT)
+          .fontColor($r('app.color.text_dim'))
+          .backgroundColor($r('app.color.card_light'))
           .height(32)
           .borderRadius(16)
           .padding({ left: 14, right: 14 })
@@ -312,12 +311,12 @@ export struct MyView {
       Row() {
         Text('在仓库详情页点 Star / Fork 后，会实时出现在下方列表。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .layoutWeight(1)
           .lineHeight(16)
         Text('刷新')
           .fontSize(12)
-          .fontColor(COLOR_ACCENT)
+          .fontColor($r('app.color.accent'))
           .padding({ left: 10, top: 4, bottom: 4 })
           .onClick(() => {
             this.refreshCurrent();
@@ -329,8 +328,10 @@ export struct MyView {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(COLOR_CARD)
+    .backgroundColor($r('app.color.card'))
+    .border({ width: 1, color: $r('app.color.border') })
     .borderRadius(18)
+    .shadow({ radius: 16, color: '#14000000', offsetY: 4 })
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -341,10 +342,10 @@ export struct MyView {
         LoadingProgress()
           .width(28)
           .height(28)
-          .color(COLOR_ACCENT)
+          .color($r('app.color.accent'))
         Text('正在加载 Star 的仓库…')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .margin({ top: 8 })
       }
       .width('100%')
@@ -353,12 +354,12 @@ export struct MyView {
       Column() {
         Text(this.errorStar)
           .fontSize(13)
-          .fontColor(COLOR_BAD)
+          .fontColor($r('app.color.bad'))
           .textAlign(TextAlign.Center)
         Button('重试')
           .fontSize(13)
-          .fontColor('#0B1F2A')
-          .backgroundColor(COLOR_ACCENT)
+          .fontColor($r('app.color.on_accent'))
+          .backgroundColor($r('app.color.accent'))
           .height(34)
           .borderRadius(17)
           .padding({ left: 20, right: 20 })
@@ -369,16 +370,16 @@ export struct MyView {
       }
       .width('100%')
       .padding(18)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
       .borderRadius(16)
     } else if (this.starred.length === 0) {
       Text('你还没有 Star 过仓库。去搜索页找到喜欢的仓库，在详情页点一下 ☆ Star 就会出现在这里。')
         .fontSize(13)
-        .fontColor(COLOR_TEXT_DIM)
+        .fontColor($r('app.color.text_dim'))
         .width('100%')
         .lineHeight(20)
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(16)
     } else {
       ForEach(this.starred, (repo: Repo) => {
@@ -397,8 +398,8 @@ export struct MyView {
       if (this.starHasMore) {
         Button(this.loadingStar ? '正在加载…' : '加载更多 Star 仓库')
           .fontSize(13)
-          .fontColor(COLOR_ACCENT)
-          .backgroundColor(COLOR_CARD_LIGHT)
+          .fontColor($r('app.color.accent'))
+          .backgroundColor($r('app.color.card_light'))
           .height(40)
           .borderRadius(20)
           .width('100%')
@@ -417,10 +418,10 @@ export struct MyView {
         LoadingProgress()
           .width(28)
           .height(28)
-          .color(COLOR_ACCENT)
+          .color($r('app.color.accent'))
         Text('正在加载 Fork 的仓库…')
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .margin({ top: 8 })
       }
       .width('100%')
@@ -429,12 +430,12 @@ export struct MyView {
       Column() {
         Text(this.errorFork)
           .fontSize(13)
-          .fontColor(COLOR_BAD)
+          .fontColor($r('app.color.bad'))
           .textAlign(TextAlign.Center)
         Button('重试')
           .fontSize(13)
-          .fontColor('#0B1F2A')
-          .backgroundColor(COLOR_ACCENT)
+          .fontColor($r('app.color.on_accent'))
+          .backgroundColor($r('app.color.accent'))
           .height(34)
           .borderRadius(17)
           .padding({ left: 20, right: 20 })
@@ -445,16 +446,16 @@ export struct MyView {
       }
       .width('100%')
       .padding(18)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
       .borderRadius(16)
     } else if (this.forks.length === 0) {
       Text('你还没有 Fork 过仓库。在仓库详情页点一下 ⑂ Fork，就能把仓库复刻到你的 GitHub 账号，并显示在这里。')
         .fontSize(13)
-        .fontColor(COLOR_TEXT_DIM)
+        .fontColor($r('app.color.text_dim'))
         .width('100%')
         .lineHeight(20)
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(16)
     } else {
       ForEach(this.forks, (repo: Repo) => {
@@ -476,15 +477,22 @@ export struct MyView {
     Scroll() {
       Column() {
         Row() {
-          Text('我的')
-            .fontSize(24)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_TEXT)
-            .layoutWeight(1)
+          Column() {
+            Text('我的')
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text'))
+            Text('GitHub 账号与收藏的仓库')
+              .fontSize(12)
+              .fontColor($r('app.color.text_dim'))
+              .margin({ top: 2 })
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
           if (this.githubLogin !== '') {
             Text(this.loadingStar || this.loadingFork ? '同步中…' : 'GitHub 已登录')
               .fontSize(12)
-              .fontColor(this.loadingStar || this.loadingFork ? COLOR_TEXT_DIM : COLOR_OK)
+              .fontColor(this.loadingStar || this.loadingFork ? $r('app.color.text_dim') : $r('app.color.ok'))
           }
         }
         .width('100%')
@@ -500,30 +508,36 @@ export struct MyView {
             Text('Star 的仓库' + (this.starred.length > 0 ? ' ' + this.starred.length.toString() : ''))
               .fontSize(14)
               .fontWeight(this.subTab === 0 ? FontWeight.Bold : FontWeight.Regular)
-              .fontColor(this.subTab === 0 ? '#0B1F2A' : COLOR_TEXT_DIM)
-              .backgroundColor(this.subTab === 0 ? COLOR_ACCENT : COLOR_CARD)
+              .fontColor(this.subTab === 0 ? $r('app.color.on_accent') : $r('app.color.text_dim'))
+              .backgroundColor(this.subTab === 0 ? $r('app.color.accent') : Color.Transparent)
               .textAlign(TextAlign.Center)
-              .height(38)
-              .borderRadius(19)
+              .height(36)
+              .borderRadius(18)
               .layoutWeight(1)
+              .animation({ duration: 160, curve: Curve.EaseOut })
               .onClick(() => {
                 this.switchSubTab(0);
               })
             Text('Fork 的仓库' + (this.forks.length > 0 ? ' ' + this.forks.length.toString() : ''))
               .fontSize(14)
               .fontWeight(this.subTab === 1 ? FontWeight.Bold : FontWeight.Regular)
-              .fontColor(this.subTab === 1 ? '#0B1F2A' : COLOR_TEXT_DIM)
-              .backgroundColor(this.subTab === 1 ? COLOR_ACCENT : COLOR_CARD)
+              .fontColor(this.subTab === 1 ? $r('app.color.on_accent') : $r('app.color.text_dim'))
+              .backgroundColor(this.subTab === 1 ? $r('app.color.accent') : Color.Transparent)
               .textAlign(TextAlign.Center)
-              .height(38)
-              .borderRadius(19)
+              .height(36)
+              .borderRadius(18)
               .layoutWeight(1)
-              .margin({ left: 8 })
+              .margin({ left: 4 })
+              .animation({ duration: 160, curve: Curve.EaseOut })
               .onClick(() => {
                 this.switchSubTab(1);
               })
           }
           .width('100%')
+          .padding(4)
+          .backgroundColor($r('app.color.card_light'))
+          .border({ width: 1, color: $r('app.color.border') })
+          .borderRadius(22)
           .margin({ top: 14, bottom: 12 })
 
           if (this.subTab === 0) {

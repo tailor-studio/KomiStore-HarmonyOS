@@ -1,6 +1,14 @@
-import { preferences } from '@kit.ArkData';
-import { common } from '@kit.AbilityKit';
-import { Settings, defaultSettings, cloneSettings } from '../model/Models';
+import {
+  preferences
+} from '@kit.ArkData';
+import {
+  common
+} from '@kit.AbilityKit';
+import {
+  Settings,
+  defaultSettings,
+  cloneSettings
+} from '../model/Models';
 
 const STORE_NAME: string = 'komi_settings';
 const KEY_SETTINGS: string = 'settings_v1';
@@ -21,7 +29,8 @@ export class SettingsStore {
           mirrorEnabled: parsed.mirrorEnabled === undefined ? d.mirrorEnabled : parsed.mirrorEnabled,
           autoMode: parsed.autoMode === undefined ? d.autoMode : parsed.autoMode,
           selectedMirrorId: parsed.selectedMirrorId === undefined ? d.selectedMirrorId : parsed.selectedMirrorId,
-          customProxies: parsed.customProxies === undefined ? d.customProxies : parsed.customProxies
+          customProxies: parsed.customProxies === undefined ? d.customProxies : parsed.customProxies,
+          themeMode: parsed.themeMode === undefined || parsed.themeMode === '' ? d.themeMode : parsed.themeMode
         };
       }
     } catch (e) {

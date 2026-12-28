@@ -1,8 +1,19 @@
-import { preferences } from '@kit.ArkData';
-import { common } from '@kit.AbilityKit';
-import { MirrorDef } from '../model/Models';
-import { Http, HttpTextResult } from './Http';
-import { setRemoteMirrorDefs } from './Mirrors';
+import {
+  preferences
+} from '@kit.ArkData';
+import {
+  common
+} from '@kit.AbilityKit';
+import {
+  MirrorDef
+} from '../model/Models';
+import {
+  Http,
+  HttpTextResult
+} from './Http';
+import {
+  setRemoteMirrorDefs
+} from './Mirrors';
 
 const STORE_NAME: string = 'komi_mirror_feed';
 const KEY_JSON: string = 'feed_json_v1';

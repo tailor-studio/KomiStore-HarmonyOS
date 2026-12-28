@@ -1,19 +1,14 @@
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
   MirrorDef,
   MirrorHealth,
   Settings,
   defaultSettings,
   formatSize
 } from '../model/Models';
-import { DIRECT_MIRROR, MirrorTester } from '../service/Mirrors';
+import {
+  DIRECT_MIRROR,
+  MirrorTester
+} from '../service/Mirrors';
 
 /**
  * 下载线路选择面板：
@@ -97,15 +92,15 @@ export struct DownloadPicker {
     return '不可用';
   }
 
-  private statusColor(id: string): string {
+  private statusColor(id: string): ResourceColor {
     if (this.testingId === id) {
-      return COLOR_ACCENT;
+      return $r('app.color.accent');
     }
     const h: MirrorHealth | undefined = this.healthOf(id);
     if (h === undefined) {
-      return COLOR_TEXT_DIM;
+      return $r('app.color.text_dim');
     }
-    return h.ok ? COLOR_OK : COLOR_BAD;
+    return h.ok ? $r('app.color.ok') : $r('app.color.bad');
   }
 
   private buttonText(id: string): string {
@@ -156,19 +151,19 @@ export struct DownloadPicker {
     Row() {
       Text('⚡')
         .fontSize(15)
-        .fontColor(COLOR_ACCENT)
+        .fontColor($r('app.color.accent'))
         .margin({ right: 8 })
       Column() {
         Row() {
           Text('自动选择线路')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
           if (this.settings.autoMode) {
             Text('当前模式')
               .fontSize(10)
-              .fontColor('#0B1F2A')
-              .backgroundColor(COLOR_ACCENT)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .padding({ left: 6, right: 6, top: 2, bottom: 2 })
               .borderRadius(8)
               .margin({ left: 6 })
@@ -178,7 +173,7 @@ export struct DownloadPicker {
 
         Text('按启动测速结果从快到慢自动选线，某条线路失败会自动换下一条并续传')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .margin({ top: 2 })
           .lineHeight(15)
       }
@@ -188,8 +183,8 @@ export struct DownloadPicker {
       Button(this.settings.autoMode ? '自动下载' : '开启并下载')
         .fontSize(12)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#0B1F2A')
-        .backgroundColor(COLOR_ACCENT)
+        .fontColor($r('app.color.on_accent'))
+        .backgroundColor($r('app.color.accent'))
         .height(34)
         .borderRadius(17)
         .padding({ left: 12, right: 12 })
@@ -201,11 +196,11 @@ export struct DownloadPicker {
     }
     .width('100%')
     .padding(12)
-    .backgroundColor(this.settings.autoMode ? '#1B3344' : COLOR_CARD)
+    .backgroundColor(this.settings.autoMode ? $r('app.color.selected_bg') : $r('app.color.card'))
     .borderRadius(12)
     .border({
       width: this.settings.autoMode ? 1 : 0,
-      color: this.settings.autoMode ? COLOR_ACCENT : Color.Transparent
+      color: this.settings.autoMode ? $r('app.color.accent') : Color.Transparent
     })
     .margin({ bottom: 8 })
     .alignItems(VerticalAlign.Center)
@@ -219,13 +214,13 @@ export struct DownloadPicker {
           Text(m.name)
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .maxLines(1)
           if (m.id === 'direct') {
             Text('官方')
               .fontSize(10)
-              .fontColor(COLOR_ACCENT)
-              .backgroundColor('#17384A')
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.selected_bg'))
               .padding({ left: 6, right: 6, top: 2, bottom: 2 })
               .borderRadius(8)
               .margin({ left: 6 })
@@ -233,8 +228,8 @@ export struct DownloadPicker {
           if (!this.settings.autoMode && this.settings.selectedMirrorId === m.id) {
             Text('设置中指定')
               .fontSize(10)
-              .fontColor('#0B1F2A')
-              .backgroundColor(COLOR_ACCENT)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .padding({ left: 6, right: 6, top: 2, bottom: 2 })
               .borderRadius(8)
               .margin({ left: 6 })
@@ -244,7 +239,7 @@ export struct DownloadPicker {
 
         Text(m.note)
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .margin({ top: 2 })
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -261,8 +256,8 @@ export struct DownloadPicker {
       Button(this.buttonText(m.id))
         .fontSize(13)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#0B1F2A')
-        .backgroundColor(this.testingId === m.id ? COLOR_CARD_LIGHT : COLOR_ACCENT)
+        .fontColor($r('app.color.on_accent'))
+        .backgroundColor(this.testingId === m.id ? $r('app.color.card_light') : $r('app.color.accent'))
         .height(34)
         .borderRadius(17)
         .padding({ left: 14, right: 14 })
@@ -274,7 +269,8 @@ export struct DownloadPicker {
     }
     .width('100%')
     .padding(12)
-    .backgroundColor(COLOR_CARD)
+    .backgroundColor($r('app.color.card'))
+    .border({ width: 1, color: $r('app.color.border') })
     .borderRadius(12)
     .margin({ bottom: 8 })
     .alignItems(VerticalAlign.Center)
@@ -297,10 +293,10 @@ export struct DownloadPicker {
             Text('选择下载线路')
               .fontSize(17)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_TEXT)
+              .fontColor($r('app.color.text'))
             Text(this.title)
               .fontSize(12)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .margin({ top: 3 })
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -310,7 +306,7 @@ export struct DownloadPicker {
 
           Text('关闭')
             .fontSize(14)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .padding(8)
             .onClick(() => {
               if (!this.anyBusy()) {
@@ -325,7 +321,7 @@ export struct DownloadPicker {
           ? '点任意线路右侧的「' + this.actionLabel + '」按钮，会先用本次要下载的真实文件地址对这条线路现场测速：能读到文件数据才会开始（或切换）下载，不可用则无法下载。线路已按延时从低到高排序，不可用的在底部。'
           : '镜像加速已关闭，仅可使用「直连 GitHub」下载；点右侧按钮测速通过后才会开始。可到「设置」里开启镜像加速。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .lineHeight(16)
           .width('100%')
           .margin({ top: 8 })
@@ -333,7 +329,7 @@ export struct DownloadPicker {
         if (this.hint !== '') {
           Text(this.hint)
             .fontSize(12)
-            .fontColor(COLOR_BAD)
+            .fontColor($r('app.color.bad'))
             .width('100%')
             .lineHeight(17)
             .margin({ top: 8 })
@@ -360,8 +356,8 @@ export struct DownloadPicker {
         Row() {
           Button(this.testing ? '正在测速全部线路…' : '重新测速全部线路（仅更新状态）')
             .fontSize(14)
-            .fontColor(COLOR_ACCENT)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.accent'))
+            .backgroundColor($r('app.color.card_light'))
             .height(42)
             .borderRadius(21)
             .layoutWeight(1)
@@ -376,13 +372,15 @@ export struct DownloadPicker {
 
         Text('测速只在内存里读取真实文件的约 32 KB 片段，不写任何文件，不会在手机里留下残留文件。')
           .fontSize(10)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .margin({ top: 8 })
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 16, bottom: 20 })
-      .backgroundColor(COLOR_SURFACE)
-      .borderRadius({ topLeft: 20, topRight: 20 })
+      .backgroundColor($r('app.color.card'))
+      .border({ width: 1, color: $r('app.color.border') })
+      .borderRadius({ topLeft: 24, topRight: 24 })
+      .shadow({ radius: 28, color: '#33000000', offsetY: -4 })
     }
     .width('100%')
     .height('100%')

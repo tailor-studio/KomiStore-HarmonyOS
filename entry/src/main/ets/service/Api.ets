@@ -1,6 +1,13 @@
-import { Http, HttpTextResult } from './Http';
-import { util } from '@kit.ArkTS';
-import { GitHub } from './GitHub';
+import {
+  Http,
+  HttpTextResult
+} from './Http';
+import {
+  util
+} from '@kit.ArkTS';
+import {
+  GitHub
+} from './GitHub';
 import {
   BACKEND_BASE,
   RawFeedResponse,

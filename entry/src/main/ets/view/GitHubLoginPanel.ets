@@ -1,16 +1,14 @@
-import { pasteboard } from '@kit.BasicServicesKit';
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM
+  pasteboard
+} from '@kit.BasicServicesKit';
+
+import {
+  GitHubAuth
+} from '../service/GitHubAuth';
+import {
+  DeviceCodeInfo,
+  DevicePollResult
 } from '../model/Models';
-import { GitHubAuth } from '../service/GitHubAuth';
-import { DeviceCodeInfo, DevicePollResult } from '../model/Models';
 
 /**
  * GitHub 网页登录面板（OAuth Device Flow）：
@@ -212,11 +210,11 @@ export struct GitHubLoginPanel {
           Text('GitHub 网页登录')
             .fontSize(19)
             .fontWeight(FontWeight.Bold)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .layoutWeight(1)
           Text('✕')
             .fontSize(16)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .padding({ left: 12, top: 4, bottom: 4 })
             .onClick(() => {
               if (!this.authBusy) {
@@ -229,7 +227,7 @@ export struct GitHubLoginPanel {
 
         Text('使用 GitHub 官方网页授权，不需要创建或粘贴 Token；授权后可在「我的」页面查看 Star、Fork 的仓库。')
           .fontSize(13)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .lineHeight(19)
           .margin({ top: 8 })
@@ -239,10 +237,10 @@ export struct GitHubLoginPanel {
             LoadingProgress()
               .width(20)
               .height(20)
-              .color(COLOR_ACCENT)
+              .color($r('app.color.accent'))
             Text('正在向 GitHub 申请登录验证码…')
               .fontSize(13)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .margin({ left: 8 })
           }
           .width('100%')
@@ -253,30 +251,30 @@ export struct GitHubLoginPanel {
             Text('1. 打开 GitHub 登录页，粘贴验证码')
               .fontSize(13)
               .fontWeight(FontWeight.Medium)
-              .fontColor(COLOR_TEXT)
+              .fontColor($r('app.color.text'))
               .width('100%')
             Text('2. 在网页上点击 Authorize / 授权，这里会自动完成登录')
               .fontSize(12)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .width('100%')
               .margin({ top: 3 })
 
             Text(this.userCode)
               .fontSize(32)
               .fontWeight(FontWeight.Bold)
-              .fontColor(COLOR_ACCENT)
+              .fontColor($r('app.color.accent'))
               .letterSpacing(3)
               .textAlign(TextAlign.Center)
               .width('100%')
               .padding({ top: 14, bottom: 14 })
               .margin({ top: 12 })
-              .backgroundColor(COLOR_SURFACE)
+              .backgroundColor($r('app.color.surface'))
               .borderRadius(14)
               .copyOption(CopyOptions.LocalDevice)
 
             Text(this.copied ? '验证码已自动复制，可直接在网页粘贴' : '打开网页后请手动输入上方验证码')
               .fontSize(11)
-              .fontColor(this.copied ? COLOR_OK : COLOR_TEXT_DIM)
+              .fontColor(this.copied ? $r('app.color.ok') : $r('app.color.text_dim'))
               .width('100%')
               .textAlign(TextAlign.Center)
               .margin({ top: 6 })
@@ -284,8 +282,8 @@ export struct GitHubLoginPanel {
             Button(this.phase === 'authorizing' ? '正在登录…' : '复制验证码并打开 GitHub 登录页')
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#0B1F2A')
-              .backgroundColor(COLOR_ACCENT)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .height(44)
               .borderRadius(22)
               .width('100%')
@@ -300,11 +298,11 @@ export struct GitHubLoginPanel {
                 LoadingProgress()
                   .width(14)
                   .height(14)
-                  .color(COLOR_ACCENT)
+                  .color($r('app.color.accent'))
               }
               Text(this.phase === 'authorizing' && this.authBusy ? '正在获取 GitHub 账号信息…' : this.statusMsg)
                 .fontSize(12)
-                .fontColor(COLOR_ACCENT)
+                .fontColor($r('app.color.accent'))
                 .margin({ left: 6 })
                 .layoutWeight(1)
             }
@@ -315,8 +313,8 @@ export struct GitHubLoginPanel {
             Row() {
               Button('重新复制验证码')
                 .fontSize(12)
-                .fontColor(COLOR_ACCENT)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .fontColor($r('app.color.accent'))
+                .backgroundColor($r('app.color.card_light'))
                 .height(32)
                 .borderRadius(16)
                 .padding({ left: 12, right: 12 })
@@ -333,8 +331,8 @@ export struct GitHubLoginPanel {
                 })
               Button('重新获取验证码')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .fontColor($r('app.color.text_dim'))
+                .backgroundColor($r('app.color.card_light'))
                 .height(32)
                 .borderRadius(16)
                 .padding({ left: 12, right: 12 })
@@ -349,7 +347,7 @@ export struct GitHubLoginPanel {
           }
           .width('100%')
           .padding(14)
-          .backgroundColor(COLOR_SURFACE)
+          .backgroundColor($r('app.color.surface'))
           .borderRadius(14)
           .margin({ top: 14 })
           .alignItems(HorizontalAlign.Start)
@@ -358,15 +356,15 @@ export struct GitHubLoginPanel {
         if (this.showRetryToken()) {
           Text(this.shownError())
             .fontSize(12)
-            .fontColor(COLOR_BAD)
+            .fontColor($r('app.color.bad'))
             .width('100%')
             .lineHeight(18)
             .margin({ top: 12 })
           Row() {
             Button('重试获取账号信息')
               .fontSize(13)
-              .fontColor('#0B1F2A')
-              .backgroundColor(COLOR_ACCENT)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .height(38)
               .borderRadius(19)
               .layoutWeight(1)
@@ -379,8 +377,8 @@ export struct GitHubLoginPanel {
               })
             Button('重新获取验证码')
               .fontSize(13)
-              .fontColor(COLOR_TEXT)
-              .backgroundColor(COLOR_CARD_LIGHT)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
               .height(38)
               .borderRadius(19)
               .layoutWeight(1)
@@ -395,7 +393,7 @@ export struct GitHubLoginPanel {
         } else if (this.localError !== '' && this.phase !== 'ready') {
           Text(this.localError)
             .fontSize(12)
-            .fontColor(COLOR_BAD)
+            .fontColor($r('app.color.bad'))
             .width('100%')
             .lineHeight(18)
             .margin({ top: 12 })
@@ -405,8 +403,8 @@ export struct GitHubLoginPanel {
           Button(this.authBusy ? '正在登录…' : '重新获取验证码')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#0B1F2A')
-            .backgroundColor(COLOR_ACCENT)
+            .fontColor($r('app.color.on_accent'))
+            .backgroundColor($r('app.color.accent'))
             .height(42)
             .borderRadius(21)
             .width('100%')
@@ -420,8 +418,8 @@ export struct GitHubLoginPanel {
         Row() {
           Button('取消')
             .fontSize(14)
-            .fontColor(COLOR_TEXT)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.text'))
+            .backgroundColor($r('app.color.card_light'))
             .height(42)
             .borderRadius(21)
             .layoutWeight(1)
@@ -435,14 +433,14 @@ export struct GitHubLoginPanel {
 
         Text('验证码 15 分钟内有效；登录令牌只保存在本机应用沙箱，不会上传到第三方服务器，可随时在「我的」页面退出登录清除。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .lineHeight(16)
           .margin({ top: 10 })
       }
       .width('90%')
       .padding(18)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
       .borderRadius(20)
       .alignItems(HorizontalAlign.Start)
       .onClick(() => {

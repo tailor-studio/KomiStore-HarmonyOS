@@ -1146,6 +1146,33 @@ body { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 .markdown-body .task-list-item { list-style-type: none; }
 .markdown-body .task-list-item input { margin: 0 .35em .2em -1.3em; }
 .markdown-body video { max-width: 100%; }
+
+/* 浅色主题（GitHub Primer Light） */
+html.light, html.light body { background: #ffffff; }
+html.light .markdown-body { color-scheme: light; color: #1f2328; }
+html.light .markdown-body h1,
+html.light .markdown-body h2,
+html.light .markdown-body h3,
+html.light .markdown-body h4,
+html.light .markdown-body h5,
+html.light .markdown-body h6 { color: #1f2328; }
+html.light .markdown-body h1,
+html.light .markdown-body h2 { border-bottom-color: #d1d9e0; }
+html.light .markdown-body a { color: #0969da; }
+html.light .markdown-body hr { background: #d1d9e0; }
+html.light .markdown-body blockquote { color: #59636e; border-left-color: #d1d9e0; }
+html.light .markdown-body code { background: #eff1f3; color: #1f2328; }
+html.light .markdown-body pre { background: #f6f8fa; border-color: #d1d9e0; color: #1f2328; }
+html.light .markdown-body table th,
+html.light .markdown-body table td { border-color: #d1d9e0; }
+html.light .markdown-body table tr { background: #ffffff; border-top-color: #d1d9e0; }
+html.light .markdown-body table tr:nth-child(2n) { background: #f6f8fa; }
+html.light .markdown-body table th { background: #f6f8fa; }
+html.light .markdown-body details { background: #f6f8fa; border-color: #d1d9e0; }
+html.light .markdown-body summary { color: #1f2328; }
+html.light .markdown-body kbd { color: #1f2328; background: #f6f8fa; border-color: #d1d9e0; box-shadow: inset 0 -1px 0 #d1d9e0; }
+html.light .markdown-body .highlight pre,
+html.light .markdown-body .highlight { background: #f6f8fa; }
 </style>
 </head>
 <body>
@@ -1226,6 +1253,11 @@ body { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 
   window.renderReadme = function (payload) {
     if (!payload) { return; }
+    if (payload.isDark === false) {
+      document.documentElement.classList.add('light');
+    } else {
+      document.documentElement.classList.remove('light');
+    }
     var owner = payload.owner || '';
     var repo = payload.repo || '';
     var branch = payload.branch || 'main';

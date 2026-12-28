@@ -1,5 +1,12 @@
-import { Http, StreamProbeResult } from './Http';
-import { MirrorDef, MirrorHealth, Settings } from '../model/Models';
+import {
+  Http,
+  StreamProbeResult
+} from './Http';
+import {
+  MirrorDef,
+  MirrorHealth,
+  Settings
+} from '../model/Models';
 
 /** 直连 GitHub（不经过任何代理） */
 export const DIRECT_MIRROR: MirrorDef = {

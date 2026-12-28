@@ -1,22 +1,29 @@
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
   MirrorDef,
   MirrorHealth,
   Settings,
   cloneSettings,
   defaultSettings
 } from '../model/Models';
-import { MirrorTester } from '../service/Mirrors';
-import { formatSize } from '../model/Models';
+import {
+  MirrorTester
+} from '../service/Mirrors';
+import {
+  formatSize
+} from '../model/Models';
 
-/** 设置页：镜像加速开关、线路选择、测速与自定义代理 */
+interface ThemeOption {
+  key: string;
+  label: string;
+}
+
+const THEME_OPTIONS: ThemeOption[] = [
+  { key: 'system', label: '跟随系统' },
+  { key: 'light', label: '浅色' },
+  { key: 'dark', label: '深色' }
+];
+
+/** 设置页：外观主题、镜像加速开关、线路选择、测速与自定义代理 */
 @Component
 export struct SettingsView {
   @Prop settings: Settings = defaultSettings();
@@ -84,12 +91,12 @@ export struct SettingsView {
     return '不可用';
   }
 
-  private statusColor(m: MirrorDef): string {
+  private statusColor(m: MirrorDef): ResourceColor {
     const h: MirrorHealth | undefined = this.healthOf(m.id);
     if (h === undefined) {
-      return COLOR_TEXT_DIM;
+      return $r('app.color.text_dim');
     }
-    return h.ok ? COLOR_OK : COLOR_BAD;
+    return h.ok ? $r('app.color.ok') : $r('app.color.bad');
   }
 
   private isSelected(m: MirrorDef): boolean {
@@ -107,12 +114,64 @@ export struct SettingsView {
   build() {
     Scroll() {
       Column() {
-        Text('设置')
-          .fontSize(24)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+        Column() {
+          Text('设置')
+            .fontSize(24)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text'))
+          Text('外观、账号与下载镜像偏好')
+            .fontSize(12)
+            .fontColor($r('app.color.text_dim'))
+            .margin({ top: 2 })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+
+        // ===== 外观主题 =====
+        Column() {
+          Text('外观')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text'))
+            .width('100%')
+          Text('选择浅色、深色，或跟随手机系统外观；切换后即时生效')
+            .fontSize(12)
+            .fontColor($r('app.color.text_dim'))
+            .margin({ top: 3 })
+            .width('100%')
+            .lineHeight(17)
+          Row() {
+            ForEach(THEME_OPTIONS, (opt: ThemeOption) => {
+              Button(opt.label)
+                .fontSize(13)
+                .fontWeight(this.settings.themeMode === opt.key ? FontWeight.Medium : FontWeight.Regular)
+                .fontColor(this.settings.themeMode === opt.key ? $r('app.color.on_accent') : $r('app.color.text'))
+                .backgroundColor(this.settings.themeMode === opt.key ? $r('app.color.accent') : $r('app.color.card_light'))
+                .height(38)
+                .layoutWeight(1)
+                .borderRadius(12)
+                .margin({ left: opt.key === 'system' ? 0 : 8 })
+                .stateEffect(true)
+                .onClick(() => {
+                  if (this.settings.themeMode !== opt.key) {
+                    const s: Settings = cloneSettings(this.settings);
+                    s.themeMode = opt.key;
+                    this.onChange(s);
+                  }
+                })
+            }, (opt: ThemeOption) => opt.key)
+          }
           .width('100%')
-          .padding({ top: 10, bottom: 8 })
+          .margin({ top: 12 })
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+        .margin({ bottom: 14 })
 
         // ===== GitHub 账号 =====
         Column() {
@@ -121,21 +180,21 @@ export struct SettingsView {
               Text('GitHub 账号')
                 .fontSize(16)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(COLOR_TEXT)
+                .fontColor($r('app.color.text'))
               if (this.githubLogin !== '') {
                 Text('已登录：@' + this.githubLogin + (this.githubName !== '' ? '（' + this.githubName + '）' : ''))
                   .fontSize(13)
-                  .fontColor(COLOR_OK)
+                  .fontColor($r('app.color.ok'))
                   .margin({ top: 3 })
                 Text('可以在仓库详情页点 Star、Fork、Watch 订阅，也可以在底栏「我的」页面查看 Star / Fork 过的仓库；登录令牌仅保存在本机。')
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_DIM)
+                  .fontColor($r('app.color.text_dim'))
                   .margin({ top: 3 })
                   .lineHeight(17)
               } else {
                 Text('未登录。使用 GitHub 网页登录（不需要填写 Token），登录后可在「我的」查看 Star / Fork 仓库，并提高搜索接口请求限额。')
                   .fontSize(12)
-                  .fontColor(COLOR_TEXT_DIM)
+                  .fontColor($r('app.color.text_dim'))
                   .margin({ top: 3 })
                   .lineHeight(17)
               }
@@ -149,8 +208,8 @@ export struct SettingsView {
             Button('GitHub 网页登录')
               .fontSize(14)
               .fontWeight(FontWeight.Medium)
-              .fontColor('#0B1F2A')
-              .backgroundColor(COLOR_ACCENT)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
               .height(40)
               .borderRadius(20)
               .width('100%')
@@ -161,8 +220,8 @@ export struct SettingsView {
           } else {
             Button('退出 GitHub 登录')
               .fontSize(14)
-              .fontColor(COLOR_TEXT)
-              .backgroundColor(COLOR_CARD_LIGHT)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
               .height(40)
               .borderRadius(20)
               .width('100%')
@@ -174,8 +233,9 @@ export struct SettingsView {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
         .margin({ bottom: 14 })
 
@@ -186,17 +246,17 @@ export struct SettingsView {
               Text('下载镜像加速')
                 .fontSize(16)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(COLOR_TEXT)
+                .fontColor($r('app.color.text'))
               Text('下载 GitHub 资源时通过镜像线路加速；启动时自动测速，下载前可查看延时并选线')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .margin({ top: 3 })
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
 
             Toggle({ type: ToggleType.Switch, isOn: this.settings.mirrorEnabled })
-              .selectedColor(COLOR_ACCENT)
+              .selectedColor($r('app.color.accent'))
               .onChange((isOn: boolean) => {
                 if (isOn !== this.settings.mirrorEnabled) {
                   const s: Settings = cloneSettings(this.settings);
@@ -209,7 +269,7 @@ export struct SettingsView {
           .alignItems(VerticalAlign.Center)
 
           Divider()
-            .color(COLOR_CARD_LIGHT)
+            .color($r('app.color.card_light'))
             .margin({ top: 14, bottom: 14 })
 
           Row() {
@@ -217,10 +277,10 @@ export struct SettingsView {
               Text('自动选线模式')
                 .fontSize(16)
                 .fontWeight(FontWeight.Medium)
-                .fontColor(this.settings.mirrorEnabled ? COLOR_TEXT : COLOR_TEXT_DIM)
+                .fontColor(this.settings.mirrorEnabled ? $r('app.color.text') : $r('app.color.text_dim'))
               Text('开启：按启动测速结果自动选最快可用线路，失败自动换下一条并续传；关闭：严格只用你手动指定的线路，绝不自动换线。在下载选线面板手动选某条线路会自动关闭此开关；在选线面板选「自动选择线路」会重新开启。')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .margin({ top: 3 })
                 .lineHeight(17)
             }
@@ -228,7 +288,7 @@ export struct SettingsView {
             .layoutWeight(1)
 
             Toggle({ type: ToggleType.Switch, isOn: this.settings.autoMode })
-              .selectedColor(COLOR_ACCENT)
+              .selectedColor($r('app.color.accent'))
               .enabled(this.settings.mirrorEnabled)
               .onChange((isOn: boolean) => {
                 if (isOn !== this.settings.autoMode) {
@@ -243,15 +303,16 @@ export struct SettingsView {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
 
         // ===== 线路列表 =====
         Row() {
           Text(this.settings.autoMode ? '线路测速排名' : '选择下载线路（点一下设为指定线路）')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .layoutWeight(1)
         }
         .width('100%')
@@ -259,7 +320,7 @@ export struct SettingsView {
 
         Text(this.directStatus())
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ bottom: 8 })
 
@@ -272,12 +333,12 @@ export struct SettingsView {
                     Text(m.name)
                       .fontSize(15)
                       .fontWeight(FontWeight.Medium)
-                      .fontColor(COLOR_TEXT)
+                      .fontColor($r('app.color.text'))
                     if (m.id === 'direct') {
                       Text('官方')
                         .fontSize(10)
-                        .fontColor(COLOR_ACCENT)
-                        .backgroundColor('#17384A')
+                        .fontColor($r('app.color.accent'))
+                        .backgroundColor($r('app.color.selected_bg'))
                         .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                         .borderRadius(8)
                         .margin({ left: 6 })
@@ -285,8 +346,8 @@ export struct SettingsView {
                     if (this.isSelected(m)) {
                       Text('当前指定')
                         .fontSize(10)
-                        .fontColor('#0B1F2A')
-                        .backgroundColor(COLOR_ACCENT)
+                        .fontColor($r('app.color.on_accent'))
+                        .backgroundColor($r('app.color.accent'))
                         .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                         .borderRadius(8)
                         .margin({ left: 6 })
@@ -296,7 +357,7 @@ export struct SettingsView {
 
                   Text(m.note)
                     .fontSize(11)
-                    .fontColor(COLOR_TEXT_DIM)
+                    .fontColor($r('app.color.text_dim'))
                     .margin({ top: 3 })
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -315,7 +376,7 @@ export struct SettingsView {
               if (m.template !== '') {
                 Text(m.template)
                   .fontSize(10)
-                  .fontColor(COLOR_TEXT_DIM)
+                  .fontColor($r('app.color.text_dim'))
                   .width('100%')
                   .margin({ top: 4 })
                   .maxLines(1)
@@ -325,11 +386,11 @@ export struct SettingsView {
             .width('100%')
             .padding(12)
             .margin({ bottom: 8 })
-            .backgroundColor(this.isSelected(m) ? '#1B3344' : COLOR_CARD)
+            .backgroundColor(this.isSelected(m) ? $r('app.color.selected_bg') : $r('app.color.card'))
             .borderRadius(14)
             .border({
               width: this.isSelected(m) ? 1 : 0,
-              color: this.isSelected(m) ? COLOR_ACCENT : Color.Transparent
+              color: this.isSelected(m) ? $r('app.color.accent') : Color.Transparent
             })
             .opacity(this.settings.mirrorEnabled ? 1 : 0.5)
             .onClick(() => {
@@ -354,8 +415,8 @@ export struct SettingsView {
         Button(this.testing ? '正在测速…' : '立即测速全部线路')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#0B1F2A')
-          .backgroundColor(COLOR_ACCENT)
+          .fontColor($r('app.color.on_accent'))
+          .backgroundColor($r('app.color.accent'))
           .height(44)
           .width('100%')
           .borderRadius(22)
@@ -367,7 +428,7 @@ export struct SettingsView {
 
         Text('测速只会在内存里读取测速样本的开头片段（约 15 KB），耗时几秒，不会在手机里留下任何文件。启动时会自动测速一次，结果直接显示在下载选线面板；自动选线模式也按此排名选线。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 8 })
           .lineHeight(16)
@@ -376,7 +437,7 @@ export struct SettingsView {
         Text('自定义代理线路')
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT)
+          .fontColor($r('app.color.text'))
           .width('100%')
           .margin({ top: 20, bottom: 8 })
 
@@ -384,10 +445,10 @@ export struct SettingsView {
           placeholder: '每行一个代理地址，支持占位符：\nhttps://你的代理.com/{url}\nhttps://你的镜像.com/{ghpath}',
           text: this.customText
         })
-          .placeholderColor(COLOR_TEXT_DIM)
-          .fontColor(COLOR_TEXT)
+          .placeholderColor($r('app.color.text_dim'))
+          .fontColor($r('app.color.text'))
           .fontSize(13)
-          .backgroundColor(COLOR_CARD)
+          .backgroundColor($r('app.color.card'))
           .width('100%')
           .height(120)
           .borderRadius(14)
@@ -397,7 +458,7 @@ export struct SettingsView {
 
         Text('{url} 会被替换成完整的 GitHub 下载地址；{ghpath} 会被替换成去掉 https://github.com/ 之后的路径。以 # 开头的行会被忽略。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 6 })
           .lineHeight(16)
@@ -405,8 +466,8 @@ export struct SettingsView {
         Row() {
           Button('保存自定义代理')
             .fontSize(14)
-            .fontColor('#0B1F2A')
-            .backgroundColor(COLOR_ACCENT)
+            .fontColor($r('app.color.on_accent'))
+            .backgroundColor($r('app.color.accent'))
             .height(40)
             .borderRadius(20)
             .layoutWeight(1)
@@ -418,8 +479,8 @@ export struct SettingsView {
             })
           Button('恢复默认设置')
             .fontSize(14)
-            .fontColor(COLOR_TEXT)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.text'))
+            .backgroundColor($r('app.color.card_light'))
             .height(40)
             .borderRadius(20)
             .margin({ left: 10 })
@@ -436,26 +497,26 @@ export struct SettingsView {
           Text('在线线路订阅')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .width('100%')
           Text(this.mirrorFeedCount > 0
             ? '已加载 ' + this.mirrorFeedCount.toString() + ' 条在线线路' + (this.mirrorFeedUpdated !== '' ? ' · 更新于 ' + this.mirrorFeedUpdated : '')
             : '尚未同步在线线路（当前仅使用内置线路与自定义代理）')
             .fontSize(13)
-            .fontColor(this.mirrorFeedCount > 0 ? COLOR_OK : COLOR_TEXT_DIM)
+            .fontColor(this.mirrorFeedCount > 0 ? $r('app.color.ok') : $r('app.color.text_dim'))
             .width('100%')
             .margin({ top: 6 })
           Text('代理线路用久了容易失效。软件会定期从 GitHub 仓库里的 mirrors.json 拉取最新可用线路，并自动合并进下载线路列表；以后换线路只需更新 mirrors.json，不用重装软件。')
             .fontSize(11)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .width('100%')
             .lineHeight(16)
             .margin({ top: 4 })
           Button(this.mirrorFeedRefreshing ? '正在更新在线线路…' : '从网络更新线路')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#0B1F2A')
-            .backgroundColor(COLOR_ACCENT)
+            .fontColor($r('app.color.on_accent'))
+            .backgroundColor($r('app.color.accent'))
             .height(40)
             .width('100%')
             .borderRadius(20)
@@ -467,8 +528,9 @@ export struct SettingsView {
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
         .margin({ top: 18 })
 
@@ -477,11 +539,11 @@ export struct SettingsView {
           Text('隐私与合规')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .width('100%')
           Text('本应用无需注册即可使用，不集成广告或统计 SDK。登录令牌、设置、下载记录与下载文件仅保存在本机应用沙箱。')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .width('100%')
             .lineHeight(17)
             .margin({ top: 6 })
@@ -489,8 +551,8 @@ export struct SettingsView {
           Row() {
             Button('查看隐私政策')
               .fontSize(13)
-              .fontColor(COLOR_TEXT)
-              .backgroundColor(COLOR_CARD_LIGHT)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
               .height(38)
               .borderRadius(19)
               .layoutWeight(1)
@@ -499,8 +561,8 @@ export struct SettingsView {
               })
             Button('查看开源许可')
               .fontSize(13)
-              .fontColor(COLOR_TEXT)
-              .backgroundColor(COLOR_CARD_LIGHT)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
               .height(38)
               .borderRadius(19)
               .layoutWeight(1)
@@ -515,8 +577,8 @@ export struct SettingsView {
           if (!this.confirmClear) {
             Button('清除本机全部数据')
               .fontSize(13)
-              .fontColor(COLOR_TEXT)
-              .backgroundColor(COLOR_CARD_LIGHT)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
               .height(38)
               .borderRadius(19)
               .width('100%')
@@ -528,14 +590,14 @@ export struct SettingsView {
             Column() {
               Text('将删除本机下载的文件、下载记录、GitHub 登录状态、设置与线路缓存，且无法恢复。')
                 .fontSize(12)
-                .fontColor(COLOR_BAD)
+                .fontColor($r('app.color.bad'))
                 .width('100%')
                 .lineHeight(17)
               Row() {
                 Button('确认清除')
                   .fontSize(13)
                   .fontColor('#FFFFFF')
-                  .backgroundColor(COLOR_BAD)
+                  .backgroundColor($r('app.color.bad'))
                   .height(38)
                   .borderRadius(19)
                   .layoutWeight(1)
@@ -545,8 +607,8 @@ export struct SettingsView {
                   })
                 Button('取消')
                   .fontSize(13)
-                  .fontColor(COLOR_TEXT)
-                  .backgroundColor(COLOR_CARD_LIGHT)
+                  .fontColor($r('app.color.text'))
+                  .backgroundColor($r('app.color.card_light'))
                   .height(38)
                   .borderRadius(19)
                   .layoutWeight(1)
@@ -564,8 +626,8 @@ export struct SettingsView {
 
           Button('撤回隐私同意并退出')
             .fontSize(13)
-            .fontColor(COLOR_BAD)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.bad'))
+            .backgroundColor($r('app.color.card_light'))
             .height(38)
             .borderRadius(19)
             .width('100%')
@@ -576,15 +638,16 @@ export struct SettingsView {
 
           Text('撤回同意后应用将退出，下次启动会重新展示隐私提示，且在同意前不会上传任何信息。')
             .fontSize(11)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .width('100%')
             .lineHeight(16)
             .margin({ top: 6 })
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
         .margin({ top: 18 })
 
@@ -593,22 +656,23 @@ export struct SettingsView {
           Text('关于')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
             .width('100%')
-          Text('Komi 下载（Komi Store 鸿蒙版）1.4.3')
+          Text('Komi 下载（Komi Store 鸿蒙版）1.4.4')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 6 })
           Text('基于开源项目 Komi Store（Apache-2.0）移植的 HarmonyOS 7 原生版本，仅提供 GitHub 资源搜索与文件下载，不提供应用安装或应用分发服务；Release 资源列表与 README 来自 Komi 开源公开只读后端 api.github-store.org。')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 4 })
             .lineHeight(18)
         }
         .width('100%')
         .padding(16)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
         .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
         .alignItems(HorizontalAlign.Start)
         .margin({ top: 14, bottom: 20 })
       }
@@ -617,7 +681,7 @@ export struct SettingsView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_SURFACE)
+    .backgroundColor($r('app.color.surface'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }

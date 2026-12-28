@@ -1,5 +1,9 @@
-import { preferences } from '@kit.ArkData';
-import { common } from '@kit.AbilityKit';
+import {
+  preferences
+} from '@kit.ArkData';
+import {
+  common
+} from '@kit.AbilityKit';
 
 const STORE_NAME: string = 'komi_privacy';
 const KEY_CONSENT: string = 'privacy_consent_v1';

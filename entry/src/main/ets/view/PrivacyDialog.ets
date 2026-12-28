@@ -1,4 +1,4 @@
-import { COLOR_ACCENT, COLOR_CARD, COLOR_CARD_LIGHT, COLOR_TEXT, COLOR_TEXT_DIM } from '../model/Models';
+
 
 /**
  * 首次启动隐私保护提示（用户主动点击「同意并继续」前，不初始化任何联网/登录/下载服务）
@@ -17,12 +17,12 @@ export struct PrivacyDialog {
     Row() {
       Text('•')
         .fontSize(13)
-        .fontColor(COLOR_ACCENT)
+        .fontColor($r('app.color.accent'))
         .width(14)
         .margin({ top: 1 })
       Text(text)
         .fontSize(13)
-        .fontColor(COLOR_TEXT_DIM)
+        .fontColor($r('app.color.text_dim'))
         .lineHeight(20)
         .layoutWeight(1)
     }
@@ -46,12 +46,12 @@ export struct PrivacyDialog {
         Text('隐私与权限说明')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor($r('app.color.text'))
           .width('100%')
 
         Text('欢迎使用 Komi 下载。在你使用前，请先阅读并了解我们如何处理你的信息。')
           .fontSize(13)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .lineHeight(20)
           .width('100%')
           .margin({ top: 8, bottom: 12 })
@@ -67,8 +67,8 @@ export struct PrivacyDialog {
 
             Text('查看完整《隐私政策》')
               .fontSize(14)
-              .fontColor(COLOR_ACCENT)
-              .decoration({ type: TextDecorationType.Underline, color: COLOR_ACCENT })
+              .fontColor($r('app.color.accent'))
+              .decoration({ type: TextDecorationType.Underline, color: $r('app.color.accent') })
               .padding({ top: 6, bottom: 10 })
               .onClick(() => {
                 this.onOpenPolicy();
@@ -84,7 +84,7 @@ export struct PrivacyDialog {
 
         Text('点击「同意并继续」即表示你已阅读并同意《隐私政策》。如不同意，应用将退出且不会上传任何信息。')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .lineHeight(16)
           .width('100%')
           .margin({ top: 10, bottom: 12 })
@@ -92,8 +92,8 @@ export struct PrivacyDialog {
         Row() {
           Button('不同意并退出')
             .fontSize(14)
-            .fontColor(COLOR_TEXT)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.text'))
+            .backgroundColor($r('app.color.card_light'))
             .height(42)
             .borderRadius(21)
             .layoutWeight(1)
@@ -103,8 +103,8 @@ export struct PrivacyDialog {
           Button('同意并继续')
             .fontSize(14)
             .fontWeight(FontWeight.Medium)
-            .fontColor('#0B1F2A')
-            .backgroundColor(COLOR_ACCENT)
+            .fontColor($r('app.color.on_accent'))
+            .backgroundColor($r('app.color.accent'))
             .height(42)
             .borderRadius(21)
             .layoutWeight(1)
@@ -118,9 +118,9 @@ export struct PrivacyDialog {
       .width('90%')
       .height('78%')
       .padding(18)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
       .borderRadius(20)
-      .border({ width: 1, color: COLOR_CARD_LIGHT })
+      .border({ width: 1, color: $r('app.color.card_light') })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

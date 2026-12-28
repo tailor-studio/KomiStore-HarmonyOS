@@ -1,4 +1,6 @@
-import { webview } from '@kit.ArkWeb';
+import {
+  webview
+} from '@kit.ArkWeb';
 
 /**
  * README 渲染视图：把 Markdown 原文交给本地 rawfile/readme.html（markdown-it + DOMPurify + GitHub 暗色样式）渲染。
@@ -11,6 +13,7 @@ export struct ReadmeWebView {
   @Prop @Watch('onContentChanged') owner: string = '';
   @Prop @Watch('onContentChanged') repo: string = '';
   @Prop @Watch('onContentChanged') branch: string = '';
+  @StorageProp('isDarkTheme') @Watch('onContentChanged') isDark: boolean = true;
   onOpenLink: (url: string) => void = () => {
   };
   private controller: webview.WebviewController = new webview.WebviewController();
@@ -41,7 +44,8 @@ export struct ReadmeWebView {
         markdown: this.markdown,
         owner: this.owner,
         repo: this.repo,
-        branch: this.branch
+        branch: this.branch,
+        isDark: this.isDark
       }).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
       this.controller.runJavaScript('window.renderReadme(' + payload + ');');
     } catch (e) {
@@ -53,7 +57,7 @@ export struct ReadmeWebView {
     Web({ src: $rawfile('readme.html'), controller: this.controller })
       .width('100%')
       .layoutWeight(1)
-      .backgroundColor('#0d1117')
+      .backgroundColor($r('app.color.bg'))
       .javaScriptAccess(true)
       .domStorageAccess(false)
       .fileAccess(false)

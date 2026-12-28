@@ -1,7 +1,17 @@
-import { http } from '@kit.NetworkKit';
-import { fileIo as fs, hash, picker } from '@kit.CoreFileKit';
-import { common } from '@kit.AbilityKit';
-import { BusinessError } from '@kit.BasicServicesKit';
+import {
+  http
+} from '@kit.NetworkKit';
+import {
+  fileIo as fs,
+  hash,
+  picker
+} from '@kit.CoreFileKit';
+import {
+  common
+} from '@kit.AbilityKit';
+import {
+  BusinessError
+} from '@kit.BasicServicesKit';
 import {
   DownloadItem,
   MirrorDef,
@@ -9,8 +19,13 @@ import {
   Settings,
   safeFileName
 } from '../model/Models';
-import { SettingsStore } from './SettingsStore';
-import { HealthStore, MirrorTester } from './Mirrors';
+import {
+  SettingsStore
+} from './SettingsStore';
+import {
+  HealthStore,
+  MirrorTester
+} from './Mirrors';
 
 /** 最多同时下载的分片数（多线程分段下载） */
 const MAX_SEGMENTS: number = 3;
@@ -1231,6 +1246,8 @@ export class DownloadManager {
     } finally {
       fs.closeSync(destFile);
     }
+    // 已成功保存到手机：立即删除应用沙箱里的副本和任务记录，释放缓存空间
+    DownloadManager.remove(id);
     return true;
   }
 }

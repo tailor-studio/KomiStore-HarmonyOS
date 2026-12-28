@@ -1,18 +1,17 @@
-import { inputMethod } from '@kit.IMEKit';
-import { Api } from '../service/Api';
 import {
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
+  inputMethod
+} from '@kit.IMEKit';
+import {
+  Api
+} from '../service/Api';
+import {
   Repo,
   SearchPage,
   formatCount
 } from '../model/Models';
-import { RepoCard } from './RepoCard';
+import {
+  RepoCard
+} from './RepoCard';
 
 interface SortOption {
   key: string;
@@ -43,6 +42,7 @@ export struct SearchView {
   @State totalShown: number = 0;
   @State totalCount: number = 0;
   @State source: string = '';
+  @State refreshing: boolean = false;
   private pageOffset: number = 0;
 
   /** 点击搜索后收起手机软键盘，避免键盘挡住搜索结果 */
@@ -111,6 +111,34 @@ export struct SearchView {
     this.loading = false;
   }
 
+  /** 下拉刷新当前排序下的搜索结果 */
+  private async doRefresh(): Promise<void> {
+    if (this.loading || this.query.trim() === '') {
+      this.refreshing = false;
+      return;
+    }
+    await this.doSearch(true);
+    this.refreshing = false;
+  }
+
+  @Builder
+  RefreshHeader() {
+    Row() {
+      LoadingProgress()
+        .width(18)
+        .height(18)
+        .color($r('app.color.accent'))
+      Text('正在刷新搜索结果…')
+        .fontSize(12)
+        .fontColor($r('app.color.text_dim'))
+        .margin({ left: 8 })
+    }
+    .width('100%')
+    .height(44)
+    .justifyContent(FlexAlign.Center)
+    .alignItems(VerticalAlign.Center)
+  }
+
   private resultSummary(): string {
     if (this.totalCount > this.results.length) {
       return 'GitHub 共找到 ' + formatCount(this.totalCount) + ' 个仓库，已加载 ' + this.results.length.toString() + ' 个';
@@ -123,24 +151,46 @@ export struct SearchView {
 
   build() {
     Column() {
-      Text('搜索')
-        .fontSize(24)
-        .fontWeight(FontWeight.Bold)
-        .fontColor(COLOR_TEXT)
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 10, bottom: 8 })
+      Row() {
+        Column() {
+          Row() {
+            Text('搜索')
+              .fontSize(24)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text'))
+            Text('GitHub')
+              .fontSize(11)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.selected_bg'))
+              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+              .borderRadius(10)
+              .margin({ left: 8 })
+          }
+          .alignItems(VerticalAlign.Center)
+          Text('发现并下载 GitHub 上的开源项目')
+            .fontSize(12)
+            .fontColor($r('app.color.text_dim'))
+            .margin({ top: 2 })
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 10, bottom: 10 })
 
       Row() {
         Stack({ alignContent: Alignment.End }) {
           TextInput({ placeholder: '输入关键词搜索 GitHub 仓库', text: this.query })
             .id('searchInput')
-            .placeholderColor(COLOR_TEXT_DIM)
-            .fontColor(COLOR_TEXT)
+            .placeholderColor($r('app.color.text_dim'))
+            .fontColor($r('app.color.text'))
             .fontSize(15)
-            .backgroundColor(COLOR_CARD)
+            .backgroundColor($r('app.color.card'))
             .height(44)
             .width('100%')
             .borderRadius(14)
+            .border({ width: 1, color: $r('app.color.border') })
             .padding({ left: 14, right: this.query !== '' ? 40 : 14 })
             .enterKeyType(EnterKeyType.Search)
             .onChange((value: string) => {
@@ -153,7 +203,7 @@ export struct SearchView {
           if (this.query !== '') {
             Text('✕')
               .fontSize(15)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .padding({ left: 10, right: 12, top: 8, bottom: 8 })
               .margin({ right: 2 })
               .onClick(() => {
@@ -175,8 +225,8 @@ export struct SearchView {
         Button('搜索')
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#0B1F2A')
-          .backgroundColor(COLOR_ACCENT)
+          .fontColor($r('app.color.on_accent'))
+          .backgroundColor($r('app.color.accent'))
           .height(44)
           .borderRadius(14)
           .margin({ left: 8 })
@@ -193,16 +243,18 @@ export struct SearchView {
         Row() {
           Text('排序')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ right: 6 })
           ForEach(SORT_OPTIONS, (opt: SortOption) => {
             Text(opt.label)
               .fontSize(13)
-              .fontColor(this.sort === opt.key ? '#0B1F2A' : COLOR_TEXT)
-              .backgroundColor(this.sort === opt.key ? COLOR_ACCENT : COLOR_CARD)
+              .fontColor(this.sort === opt.key ? $r('app.color.on_accent') : $r('app.color.text'))
+              .backgroundColor(this.sort === opt.key ? $r('app.color.accent') : $r('app.color.card'))
+              .border({ width: 1, color: this.sort === opt.key ? $r('app.color.accent') : $r('app.color.border') })
               .padding({ left: 12, right: 12, top: 6, bottom: 6 })
               .borderRadius(14)
               .margin({ right: 8 })
+              .animation({ duration: 160, curve: Curve.EaseOut })
               .onClick(() => {
                 if (this.sort !== opt.key) {
                   this.sort = opt.key;
@@ -222,7 +274,7 @@ export struct SearchView {
       if (this.errorMsg !== '') {
         Text(this.errorMsg)
           .fontSize(13)
-          .fontColor(COLOR_BAD)
+          .fontColor($r('app.color.bad'))
           .width('100%')
           .padding({ left: 16, right: 16, top: 10 })
       }
@@ -232,10 +284,10 @@ export struct SearchView {
           LoadingProgress()
             .width(40)
             .height(40)
-            .color(COLOR_ACCENT)
+            .color($r('app.color.accent'))
           Text('正在搜索…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 8 })
         }
         .width('100%')
@@ -245,10 +297,10 @@ export struct SearchView {
         Column() {
           Text('没有找到相关仓库')
             .fontSize(15)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
           Text('换个关键词试试')
             .fontSize(12)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 6 })
         }
         .width('100%')
@@ -257,59 +309,66 @@ export struct SearchView {
       } else if (this.results.length > 0) {
         Text(this.resultSummary())
           .fontSize(12)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .padding({ left: 18, right: 16, top: 8, bottom: 2 })
 
-        List({ space: 12 }) {
-          ForEach(this.results, (item: Repo, index: number) => {
-            ListItem() {
-              RepoCard({
-                repo: item,
-                onOpen: (r: Repo) => {
-                  this.onOpen(r);
-                }
-              })
-            }
-          }, (item: Repo, index: number) => item.fullName + '_' + index.toString())
-
-          ListItem() {
-            Column() {
-              if (this.loading) {
-                LoadingProgress()
-                  .width(20)
-                  .height(20)
-                  .color(COLOR_ACCENT)
-              } else if (!this.endReached) {
-                Button('加载更多')
-                  .fontSize(13)
-                  .fontColor(COLOR_ACCENT)
-                  .backgroundColor(COLOR_CARD_LIGHT)
-                  .height(36)
-                  .borderRadius(18)
-                  .onClick(() => {
-                    this.doSearch(false);
-                  })
-              } else {
-                Text('— 没有更多结果了 —')
-                  .fontSize(12)
-                  .fontColor(COLOR_TEXT_DIM)
+        Refresh({ refreshing: $$this.refreshing, builder: this.RefreshHeader() }) {
+          List({ space: 12 }) {
+            ForEach(this.results, (item: Repo, index: number) => {
+              ListItem() {
+                RepoCard({
+                  repo: item,
+                  onOpen: (r: Repo) => {
+                    this.onOpen(r);
+                  }
+                })
               }
+            }, (item: Repo, index: number) => item.fullName + '_' + index.toString())
+
+            ListItem() {
+              Column() {
+                if (this.loading) {
+                  LoadingProgress()
+                    .width(20)
+                    .height(20)
+                    .color($r('app.color.accent'))
+                } else if (!this.endReached) {
+                  Button('加载更多')
+                    .fontSize(13)
+                    .fontColor($r('app.color.accent'))
+                    .backgroundColor($r('app.color.card_light'))
+                    .height(36)
+                    .borderRadius(18)
+                    .onClick(() => {
+                      this.doSearch(false);
+                    })
+                } else {
+                  Text('— 没有更多结果了 —')
+                    .fontSize(12)
+                    .fontColor($r('app.color.text_dim'))
+                }
+              }
+              .width('100%')
+              .height(50)
+              .justifyContent(FlexAlign.Center)
             }
-            .width('100%')
-            .height(50)
-            .justifyContent(FlexAlign.Center)
           }
+          .width('100%')
+          .height('100%')
+          .padding({ left: 12, right: 12, top: 8, bottom: 4 })
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .onReachEnd(() => {
+            if (!this.endReached && !this.loading && this.results.length > 0) {
+              this.doSearch(false);
+            }
+          })
         }
-        .width('100%')
         .layoutWeight(1)
-        .padding({ left: 12, right: 12, top: 8, bottom: 4 })
-        .scrollBar(BarState.Off)
-        .edgeEffect(EdgeEffect.Spring)
-        .onReachEnd(() => {
-          if (!this.endReached && !this.loading && this.results.length > 0) {
-            this.doSearch(false);
-          }
+        .width('100%')
+        .onRefreshing(() => {
+          this.doRefresh();
         })
       } else {
         Blank().layoutWeight(1)
@@ -317,6 +376,6 @@ export struct SearchView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_SURFACE)
+    .backgroundColor($r('app.color.surface'))
   }
 }

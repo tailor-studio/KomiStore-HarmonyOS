@@ -1,13 +1,5 @@
 import {
   Asset,
-  COLOR_ACCENT,
-  COLOR_BAD,
-  COLOR_CARD,
-  COLOR_CARD_LIGHT,
-  COLOR_OK,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM,
   Release,
   Repo,
   emptyRepo,
@@ -17,8 +9,12 @@ import {
   formatSize,
   timeAgo
 } from '../model/Models';
-import { Translator } from '../service/Translator';
-import { ReadmeWebView } from './ReadmeWebView';
+import {
+  Translator
+} from '../service/Translator';
+import {
+  ReadmeWebView
+} from './ReadmeWebView';
 
 /** 应用详情页：仓库信息；「版本与下载资源」+「README」两个标签页，README 支持自动翻译成中文 */
 @Component
@@ -187,8 +183,8 @@ export struct RepoDetailView {
         Button(this.actionBusy === 'star' ? '处理中…' : (this.starred ? '★ 已 Star' : '☆ Star'))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.starred ? '#0B1F2A' : COLOR_TEXT)
-          .backgroundColor(this.starred ? COLOR_ACCENT : COLOR_CARD_LIGHT)
+          .fontColor(this.starred ? $r('app.color.on_accent') : $r('app.color.text'))
+          .backgroundColor(this.starred ? $r('app.color.accent') : $r('app.color.card_light'))
           .height(36)
           .borderRadius(18)
           .layoutWeight(1)
@@ -200,8 +196,8 @@ export struct RepoDetailView {
         Button(this.actionBusy === 'fork' ? '处理中…' : (this.forked ? '⑂ 已 Fork' : '⑂ Fork'))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.forked ? '#0B1F2A' : COLOR_TEXT)
-          .backgroundColor(this.forked ? COLOR_ACCENT : COLOR_CARD_LIGHT)
+          .fontColor(this.forked ? $r('app.color.on_accent') : $r('app.color.text'))
+          .backgroundColor(this.forked ? $r('app.color.accent') : $r('app.color.card_light'))
           .height(36)
           .borderRadius(18)
           .layoutWeight(1)
@@ -214,8 +210,8 @@ export struct RepoDetailView {
         Button(this.actionBusy === 'watch' ? '处理中…' : (this.watching ? '◉ 已订阅' : '◉ Watch'))
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.watching ? '#0B1F2A' : COLOR_TEXT)
-          .backgroundColor(this.watching ? COLOR_ACCENT : COLOR_CARD_LIGHT)
+          .fontColor(this.watching ? $r('app.color.on_accent') : $r('app.color.text'))
+          .backgroundColor(this.watching ? $r('app.color.accent') : $r('app.color.card_light'))
           .height(36)
           .borderRadius(18)
           .layoutWeight(1)
@@ -231,13 +227,13 @@ export struct RepoDetailView {
       if (this.githubLogin === '') {
         Text('登录 GitHub 后可点 Star、Fork、Watch 订阅（点任意按钮会提示登录）')
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 6 })
       } else {
         Text('当前登录：@' + this.githubLogin)
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .margin({ top: 6 })
       }
@@ -255,10 +251,10 @@ export struct RepoDetailView {
           LoadingProgress()
             .width(36)
             .height(36)
-            .color(COLOR_ACCENT)
+            .color($r('app.color.accent'))
           Text('正在获取版本列表与说明文档…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 8 })
         }
         .width('100%')
@@ -267,16 +263,16 @@ export struct RepoDetailView {
         Column() {
           Text('获取版本失败')
             .fontSize(15)
-            .fontColor(COLOR_TEXT)
+            .fontColor($r('app.color.text'))
           Text(this.errorMsg)
             .fontSize(12)
-            .fontColor(COLOR_BAD)
+            .fontColor($r('app.color.bad'))
             .margin({ top: 6 })
             .textAlign(TextAlign.Center)
           Button('重试')
             .fontSize(13)
-            .fontColor('#0B1F2A')
-            .backgroundColor(COLOR_ACCENT)
+            .fontColor($r('app.color.on_accent'))
+            .backgroundColor($r('app.color.accent'))
             .height(36)
             .borderRadius(18)
             .padding({ left: 22, right: 22 })
@@ -291,10 +287,10 @@ export struct RepoDetailView {
       } else if (this.releases.length === 0) {
         Text('这个仓库还没有发布 Release，暂时没有可下载的资源。可以点右上角「浏览器」直接打开仓库主页。')
           .fontSize(13)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .padding(14)
-          .backgroundColor(COLOR_CARD)
+          .backgroundColor($r('app.color.card'))
           .borderRadius(14)
           .lineHeight(19)
       } else {
@@ -304,12 +300,12 @@ export struct RepoDetailView {
               Text(r.tag)
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(COLOR_TEXT)
+                .fontColor($r('app.color.text'))
               if (r.prerelease) {
                 Text('预发布')
                   .fontSize(10)
-                  .fontColor('#0B1F2A')
-                  .backgroundColor(COLOR_ACCENT)
+                  .fontColor($r('app.color.on_accent'))
+                  .backgroundColor($r('app.color.accent'))
                   .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                   .borderRadius(8)
                   .margin({ left: 6 })
@@ -317,7 +313,7 @@ export struct RepoDetailView {
               Blank()
               Text(formatDate(r.publishedAt))
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
             }
             .width('100%')
             .alignItems(VerticalAlign.Center)
@@ -325,7 +321,7 @@ export struct RepoDetailView {
             if (r.name !== '' && r.name !== r.tag) {
               Text(r.name)
                 .fontSize(13)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .width('100%')
                 .margin({ top: 4 })
             }
@@ -333,7 +329,7 @@ export struct RepoDetailView {
             if (r.body !== '') {
               Text(r.body)
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .lineHeight(17)
                 .maxLines(4)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -344,7 +340,7 @@ export struct RepoDetailView {
             if (r.assets.length === 0) {
               Text('该版本没有上传可下载的附件')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .width('100%')
                 .margin({ top: 10 })
             } else {
@@ -354,19 +350,19 @@ export struct RepoDetailView {
                     Text(a.name)
                       .fontSize(13)
                       .fontWeight(FontWeight.Medium)
-                      .fontColor(COLOR_TEXT)
+                      .fontColor($r('app.color.text'))
                       .maxLines(2)
                       .textOverflow({ overflow: TextOverflow.Ellipsis })
                       .width('100%')
                     Text(fileKind(a.name) + ' · ' + formatSize(a.size) + (a.downloadCount > 0 ? ' · 下载 ' + formatCount(a.downloadCount) : ''))
                       .fontSize(11)
-                      .fontColor(COLOR_TEXT_DIM)
+                      .fontColor($r('app.color.text_dim'))
                       .margin({ top: 3 })
                       .width('100%')
                     if (a.digest !== '') {
                       Text('✓ 带 SHA-256 校验')
                         .fontSize(10)
-                        .fontColor(COLOR_OK)
+                        .fontColor($r('app.color.ok'))
                         .margin({ top: 3 })
                     }
                   }
@@ -376,8 +372,8 @@ export struct RepoDetailView {
                   Button('下载')
                     .fontSize(13)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor('#0B1F2A')
-                    .backgroundColor(COLOR_ACCENT)
+                    .fontColor($r('app.color.on_accent'))
+                    .backgroundColor($r('app.color.accent'))
                     .height(34)
                     .borderRadius(17)
                     .padding({ left: 16, right: 16 })
@@ -388,7 +384,7 @@ export struct RepoDetailView {
                 }
                 .width('100%')
                 .padding(12)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .backgroundColor($r('app.color.card_light'))
                 .borderRadius(12)
                 .margin({ top: 10 })
                 .alignItems(VerticalAlign.Center)
@@ -397,7 +393,7 @@ export struct RepoDetailView {
           }
           .width('100%')
           .padding(14)
-          .backgroundColor(COLOR_CARD)
+          .backgroundColor($r('app.color.card'))
           .borderRadius(16)
           .margin({ top: 10 })
           .alignItems(HorizontalAlign.Start)
@@ -415,10 +411,10 @@ export struct RepoDetailView {
           LoadingProgress()
             .width(36)
             .height(36)
-            .color(COLOR_ACCENT)
+            .color($r('app.color.accent'))
           Text('正在获取说明文档…')
             .fontSize(13)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .margin({ top: 8 })
         }
         .width('100%')
@@ -426,10 +422,10 @@ export struct RepoDetailView {
       } else if (this.readme === '') {
         Text('这个仓库没有提供 README 说明文档。可以点右上角「浏览器」查看仓库主页。')
           .fontSize(13)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .width('100%')
           .padding(14)
-          .backgroundColor(COLOR_CARD)
+          .backgroundColor($r('app.color.card'))
           .borderRadius(14)
           .lineHeight(19)
       } else {
@@ -438,10 +434,10 @@ export struct RepoDetailView {
           Row() {
             Text('自动翻译成中文（本地离线）')
               .fontSize(14)
-              .fontColor(COLOR_TEXT)
+              .fontColor($r('app.color.text'))
               .layoutWeight(1)
             Toggle({ type: ToggleType.Switch, isOn: this.autoTranslate })
-              .selectedColor(COLOR_ACCENT)
+              .selectedColor($r('app.color.accent'))
               .onChange((isOn: boolean) => {
                 this.onAutoTranslateChange(isOn);
               })
@@ -451,7 +447,7 @@ export struct RepoDetailView {
 
           Text('使用应用内置离线词库翻译，不联网、不会限流；技术名词保留原文。')
             .fontSize(11)
-            .fontColor(COLOR_TEXT_DIM)
+            .fontColor($r('app.color.text_dim'))
             .width('100%')
             .margin({ top: 4 })
 
@@ -460,12 +456,12 @@ export struct RepoDetailView {
               LoadingProgress()
                 .width(18)
                 .height(18)
-                .color(COLOR_ACCENT)
+                .color($r('app.color.accent'))
               Text(this.translateTotal > 0
                 ? '正在本地翻译… ' + this.translateDone.toString() + ' / ' + this.translateTotal.toString() + ' 段'
                 : '正在读取本地词库…')
                 .fontSize(12)
-                .fontColor(COLOR_ACCENT)
+                .fontColor($r('app.color.accent'))
                 .margin({ left: 8 })
                 .layoutWeight(1)
             }
@@ -475,8 +471,8 @@ export struct RepoDetailView {
 
             if (this.translateTotal > 0) {
               Progress({ value: this.translatePercent(), total: 100, type: ProgressType.Linear })
-                .color(COLOR_ACCENT)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .color($r('app.color.accent'))
+                .backgroundColor($r('app.color.card_light'))
                 .width('100%')
                 .height(4)
                 .margin({ top: 8 })
@@ -485,12 +481,12 @@ export struct RepoDetailView {
             Row() {
               Text(this.translateError)
                 .fontSize(12)
-                .fontColor(COLOR_BAD)
+                .fontColor($r('app.color.bad'))
                 .layoutWeight(1)
               Button('重新翻译')
                 .fontSize(12)
-                .fontColor('#0B1F2A')
-                .backgroundColor(COLOR_ACCENT)
+                .fontColor($r('app.color.on_accent'))
+                .backgroundColor($r('app.color.accent'))
                 .height(30)
                 .borderRadius(15)
                 .padding({ left: 12, right: 12 })
@@ -506,12 +502,12 @@ export struct RepoDetailView {
             Row() {
               Text(this.showOriginal ? '当前显示：原文' : '已本地离线翻译为中文（不联网、无次数限制）')
                 .fontSize(12)
-                .fontColor(COLOR_OK)
+                .fontColor($r('app.color.ok'))
                 .layoutWeight(1)
               Button(this.showOriginal ? '查看译文' : '查看原文')
                 .fontSize(12)
-                .fontColor(COLOR_ACCENT)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .fontColor($r('app.color.accent'))
+                .backgroundColor($r('app.color.card_light'))
                 .height(30)
                 .borderRadius(15)
                 .padding({ left: 12, right: 12 })
@@ -520,8 +516,8 @@ export struct RepoDetailView {
                 })
               Button('重新翻译')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
-                .backgroundColor(COLOR_CARD_LIGHT)
+                .fontColor($r('app.color.text_dim'))
+                .backgroundColor($r('app.color.card_light'))
                 .height(30)
                 .borderRadius(15)
                 .padding({ left: 12, right: 12 })
@@ -536,19 +532,19 @@ export struct RepoDetailView {
           } else if (Translator.isMostlyChinese(this.readme)) {
             Text('该说明以中文为主，无需翻译')
               .fontSize(12)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .width('100%')
               .margin({ top: 8 })
           } else if (!this.autoTranslate) {
             Row() {
               Text('已关闭自动翻译')
                 .fontSize(12)
-                .fontColor(COLOR_TEXT_DIM)
+                .fontColor($r('app.color.text_dim'))
                 .layoutWeight(1)
               Button('翻译成中文')
                 .fontSize(12)
-                .fontColor('#0B1F2A')
-                .backgroundColor(COLOR_ACCENT)
+                .fontColor($r('app.color.on_accent'))
+                .backgroundColor($r('app.color.accent'))
                 .height(30)
                 .borderRadius(15)
                 .padding({ left: 12, right: 12 })
@@ -563,7 +559,8 @@ export struct RepoDetailView {
         }
         .width('100%')
         .padding(14)
-        .backgroundColor(COLOR_CARD)
+        .backgroundColor($r('app.color.card'))
+        .border({ width: 1, color: $r('app.color.border') })
         .borderRadius(16)
         .alignItems(HorizontalAlign.Start)
 
@@ -582,7 +579,8 @@ export struct RepoDetailView {
         }
         .width('100%')
         .layoutWeight(1)
-        .backgroundColor('#0d1117')
+        .backgroundColor($r('app.color.bg'))
+        .border({ width: 1, color: $r('app.color.border') })
         .borderRadius(16)
         .clip(true)
         .margin({ top: 10 })
@@ -600,13 +598,13 @@ export struct RepoDetailView {
         Text(this.repo.name)
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor(COLOR_TEXT)
+          .fontColor($r('app.color.text'))
           .layoutWeight(1)
         if (this.repo.latestReleaseTag !== '') {
           Text(this.repo.latestReleaseTag)
             .fontSize(12)
-            .fontColor(COLOR_ACCENT)
-            .backgroundColor('#17384A')
+            .fontColor($r('app.color.accent'))
+            .backgroundColor($r('app.color.selected_bg'))
             .padding({ left: 8, right: 8, top: 4, bottom: 4 })
             .borderRadius(10)
         }
@@ -617,7 +615,7 @@ export struct RepoDetailView {
       if (this.repo.description !== '') {
         Text(this.repo.description)
           .fontSize(14)
-          .fontColor(COLOR_TEXT_DIM)
+          .fontColor($r('app.color.text_dim'))
           .lineHeight(20)
           .width('100%')
           .margin({ top: 8 })
@@ -625,7 +623,7 @@ export struct RepoDetailView {
 
       Text(this.statLine())
         .fontSize(13)
-        .fontColor(COLOR_TEXT_DIM)
+        .fontColor($r('app.color.text_dim'))
         .width('100%')
         .margin({ top: 12 })
 
@@ -635,8 +633,8 @@ export struct RepoDetailView {
         if (this.repo.licenseName !== '') {
           Text(this.repo.licenseName)
             .fontSize(11)
-            .fontColor(COLOR_TEXT_DIM)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.text_dim'))
+            .backgroundColor($r('app.color.card_light'))
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
             .borderRadius(10)
             .margin({ right: 6 })
@@ -644,16 +642,16 @@ export struct RepoDetailView {
         if (this.repo.downloadCount > 0) {
           Text('累计下载 ' + formatCount(this.repo.downloadCount))
             .fontSize(11)
-            .fontColor(COLOR_TEXT_DIM)
-            .backgroundColor(COLOR_CARD_LIGHT)
+            .fontColor($r('app.color.text_dim'))
+            .backgroundColor($r('app.color.card_light'))
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
             .borderRadius(10)
             .margin({ right: 6 })
         }
         Text('更新于 ' + timeAgo(this.repo.updatedAt))
           .fontSize(11)
-          .fontColor(COLOR_TEXT_DIM)
-          .backgroundColor(COLOR_CARD_LIGHT)
+          .fontColor($r('app.color.text_dim'))
+          .backgroundColor($r('app.color.card_light'))
           .padding({ left: 8, right: 8, top: 3, bottom: 3 })
           .borderRadius(10)
       }
@@ -665,7 +663,7 @@ export struct RepoDetailView {
           ForEach(this.repo.topics, (t: string) => {
             Text('#' + t)
               .fontSize(11)
-              .fontColor(COLOR_ACCENT)
+              .fontColor($r('app.color.accent'))
               .margin({ right: 8, top: 8 })
           }, (t: string) => t)
         }
@@ -674,8 +672,10 @@ export struct RepoDetailView {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(COLOR_CARD)
+    .backgroundColor($r('app.color.card'))
     .borderRadius(18)
+    .border({ width: 1, color: $r('app.color.border') })
+    .shadow({ radius: 18, color: '#18000000', offsetY: 4 })
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -686,31 +686,37 @@ export struct RepoDetailView {
       Text('版本与下载资源')
         .fontSize(14)
         .fontWeight(this.activeTab === 0 ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(this.activeTab === 0 ? '#0B1F2A' : COLOR_TEXT_DIM)
-        .backgroundColor(this.activeTab === 0 ? COLOR_ACCENT : COLOR_CARD)
+        .fontColor(this.activeTab === 0 ? $r('app.color.on_accent') : $r('app.color.text_dim'))
+        .backgroundColor(this.activeTab === 0 ? $r('app.color.accent') : Color.Transparent)
         .textAlign(TextAlign.Center)
-        .height(38)
-        .borderRadius(19)
+        .height(36)
+        .borderRadius(18)
         .layoutWeight(1)
+        .animation({ duration: 160, curve: Curve.EaseOut })
         .onClick(() => {
           this.activeTab = 0;
         })
       Text('README')
         .fontSize(14)
         .fontWeight(this.activeTab === 1 ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(this.activeTab === 1 ? '#0B1F2A' : COLOR_TEXT_DIM)
-        .backgroundColor(this.activeTab === 1 ? COLOR_ACCENT : COLOR_CARD)
+        .fontColor(this.activeTab === 1 ? $r('app.color.on_accent') : $r('app.color.text_dim'))
+        .backgroundColor(this.activeTab === 1 ? $r('app.color.accent') : Color.Transparent)
         .textAlign(TextAlign.Center)
-        .height(38)
-        .borderRadius(19)
+        .height(36)
+        .borderRadius(18)
         .layoutWeight(1)
-        .margin({ left: 8 })
+        .margin({ left: 4 })
+        .animation({ duration: 160, curve: Curve.EaseOut })
         .onClick(() => {
           this.activeTab = 1;
         })
     }
     .width('100%')
-    .margin({ top: this.activeTab === 0 ? 16 : 6, bottom: 6 })
+    .padding(4)
+    .backgroundColor($r('app.color.card_light'))
+    .border({ width: 1, color: $r('app.color.border') })
+    .borderRadius(22)
+    .margin({ top: this.activeTab === 0 ? 14 : 6, bottom: 8 })
   }
 
   build() {
@@ -719,7 +725,7 @@ export struct RepoDetailView {
       Row() {
         Text('‹ 返回')
           .fontSize(15)
-          .fontColor(COLOR_ACCENT)
+          .fontColor($r('app.color.accent'))
           .padding({ top: 8, bottom: 8, right: 10 })
           .onClick(() => {
             this.onBack();
@@ -727,14 +733,14 @@ export struct RepoDetailView {
         Text(this.repo.fullName)
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT)
+          .fontColor($r('app.color.text'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
           .textAlign(TextAlign.Center)
         Text('浏览器')
           .fontSize(14)
-          .fontColor(COLOR_ACCENT)
+          .fontColor($r('app.color.accent'))
           .padding({ top: 8, bottom: 8, left: 10 })
           .onClick(() => {
             this.onOpenUrl(this.repo.htmlUrl);
@@ -772,6 +778,6 @@ export struct RepoDetailView {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_SURFACE)
+    .backgroundColor($r('app.color.surface'))
   }
 }

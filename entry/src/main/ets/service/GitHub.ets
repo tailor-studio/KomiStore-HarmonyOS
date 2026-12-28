@@ -1,5 +1,10 @@
-import { http } from '@kit.NetworkKit';
-import { Http, HttpTextResult } from './Http';
+import {
+  http
+} from '@kit.NetworkKit';
+import {
+  Http,
+  HttpTextResult
+} from './Http';
 import {
   DeviceCodeInfo,
   DevicePollResult,

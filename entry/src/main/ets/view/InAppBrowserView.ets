@@ -1,11 +1,7 @@
-import { webview } from '@kit.ArkWeb';
 import {
-  COLOR_ACCENT,
-  COLOR_CARD,
-  COLOR_SURFACE,
-  COLOR_TEXT,
-  COLOR_TEXT_DIM
-} from '../model/Models';
+  webview
+} from '@kit.ArkWeb';
+
 
 /**
  * 应用内网页浏览页：点击 README / 仓库详情里的普通链接时在软件内打开，
@@ -85,7 +81,7 @@ export struct InAppBrowserView {
       Row() {
         Text('‹ 关闭')
           .fontSize(15)
-          .fontColor(COLOR_ACCENT)
+          .fontColor($r('app.color.accent'))
           .padding({ top: 8, bottom: 8, right: 10 })
           .onClick(() => {
             this.onClose();
@@ -93,14 +89,14 @@ export struct InAppBrowserView {
         Text(this.displayHost())
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
-          .fontColor(COLOR_TEXT)
+          .fontColor($r('app.color.text'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .layoutWeight(1)
           .textAlign(TextAlign.Center)
         Text('系统浏览器')
           .fontSize(13)
-          .fontColor(COLOR_ACCENT)
+          .fontColor($r('app.color.accent'))
           .padding({ top: 8, bottom: 8, left: 10 })
           .onClick(() => {
             if (this.currentUrl !== '') {
@@ -163,27 +159,27 @@ export struct InAppBrowserView {
             LoadingProgress()
               .width(30)
               .height(30)
-              .color(COLOR_ACCENT)
+              .color($r('app.color.accent'))
             Text('正在打开网页…')
               .fontSize(12)
-              .fontColor(COLOR_TEXT_DIM)
+              .fontColor($r('app.color.text_dim'))
               .margin({ top: 8 })
           }
           .justifyContent(FlexAlign.Center)
-          .backgroundColor('#0d1117')
+          .backgroundColor($r('app.color.bg'))
           .width('100%')
           .height('100%')
         }
       }
       .width('100%')
       .layoutWeight(1)
-      .backgroundColor(COLOR_CARD)
+      .backgroundColor($r('app.color.card'))
       .margin({ left: 8, right: 8, bottom: 8 })
       .borderRadius(12)
       .clip(true)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(COLOR_SURFACE)
+    .backgroundColor($r('app.color.surface'))
   }
 }

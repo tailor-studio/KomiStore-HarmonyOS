@@ -1,5 +1,9 @@
-import { common } from '@kit.AbilityKit';
-import { util } from '@kit.ArkTS';
+import {
+  common
+} from '@kit.AbilityKit';
+import {
+  util
+} from '@kit.ArkTS';
 
 interface WordTok {
   text: string;
