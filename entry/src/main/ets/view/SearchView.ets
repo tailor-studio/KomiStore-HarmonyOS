@@ -30,7 +30,11 @@ const SORT_OPTIONS: SortOption[] = [
 export struct SearchView {
   /** 登录 GitHub 后传入 Token，可提高官方搜索接口的请求限额 */
   @Prop githubToken: string = '';
+  /** 搜索屏蔽关键词设置（来自设置页，修改后自动重新过滤当前结果） */
+  @Prop @Watch('onBlockedKeywordsChanged') blockedKeywordsText: string = '';
   onOpen: (repo: Repo) => void = () => {
+  };
+  onOpenSettings: () => void = () => {
   };
   @State query: string = '';
   @State sort: string = 'relevance';
@@ -41,9 +45,48 @@ export struct SearchView {
   @State endReached: boolean = false;
   @State totalShown: number = 0;
   @State totalCount: number = 0;
+  @State hiddenCount: number = 0;
   @State source: string = '';
   @State refreshing: boolean = false;
   private pageOffset: number = 0;
+
+  /** 设置页保存屏蔽关键词后，若当前已有搜索结果则自动重新搜索过滤 */
+  private onBlockedKeywordsChanged(): void {
+    if (this.searched && this.query.trim() !== '' && !this.loading) {
+      this.doSearch(true);
+    }
+  }
+
+  /** 解析屏蔽关键词：支持换行、中英文逗号、分号分隔，统一小写去重 */
+  private parseBlockedKeywords(): string[] {
+    const raw: string = this.blockedKeywordsText === undefined ? '' : this.blockedKeywordsText;
+    const parts: string[] = raw.split(/[\r\n,，;；]+/);
+    const out: string[] = [];
+    for (let i = 0; i < parts.length; i++) {
+      const k: string = parts[i].trim().toLowerCase();
+      if (k !== '' && out.indexOf(k) < 0) {
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
+  /** 仓库名、作者、描述、标签任意一项包含屏蔽词即过滤 */
+  private isRepoBlocked(repo: Repo, keywords: string[]): boolean {
+    if (keywords.length === 0) {
+      return false;
+    }
+    let hay: string = (repo.fullName + ' ' + repo.name + ' ' + repo.ownerLogin + ' ' + repo.description).toLowerCase();
+    if (repo.topics !== undefined && repo.topics !== null) {
+      hay += ' ' + repo.topics.join(' ').toLowerCase();
+    }
+    for (let i = 0; i < keywords.length; i++) {
+      if (hay.indexOf(keywords[i]) >= 0) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   /** 点击搜索后收起手机软键盘，避免键盘挡住搜索结果 */
   private hideKeyboard(): void {
@@ -76,32 +119,60 @@ export struct SearchView {
       this.errorMsg = '';
       this.endReached = false;
       this.totalCount = 0;
+      this.totalShown = 0;
+      this.hiddenCount = 0;
       this.source = '';
     }
     try {
-      const page: SearchPage = await Api.search(q, this.sort, 20, this.pageOffset, this.githubToken);
-      const list: Repo[] = page.items;
-      let mergedCount: number = list.length;
-      if (reset) {
-        this.results = list;
-        this.source = page.source;
-        this.totalCount = page.source === 'github' ? page.total : 0;
-      } else {
-        const merged: Repo[] = this.results.slice();
-        for (let i = 0; i < list.length; i++) {
-          merged.push(list[i]);
+      const blocked: string[] = this.parseBlockedKeywords();
+      // 屏蔽后若本页可见结果不足 8 条且还有后续页，自动最多连拉 4 页补齐，避免页面显得空荡
+      let rounds: number = 0;
+      while (rounds < 4) {
+        const page: SearchPage = await Api.search(q, this.sort, 20, this.pageOffset, this.githubToken);
+        const raw: Repo[] = page.items;
+        let visibleAdded: number = 0;
+        let hiddenAdded: number = 0;
+        if (reset && rounds === 0) {
+          const filtered: Repo[] = [];
+          for (let i = 0; i < raw.length; i++) {
+            if (this.isRepoBlocked(raw[i], blocked)) {
+              hiddenAdded++;
+            } else {
+              filtered.push(raw[i]);
+            }
+          }
+          this.results = filtered;
+          visibleAdded = filtered.length;
+          this.hiddenCount = hiddenAdded;
+          this.source = page.source;
+          this.totalCount = page.source === 'github' ? page.total : 0;
+        } else {
+          const merged: Repo[] = this.results.slice();
+          for (let i = 0; i < raw.length; i++) {
+            if (this.isRepoBlocked(raw[i], blocked)) {
+              hiddenAdded++;
+            } else {
+              merged.push(raw[i]);
+              visibleAdded++;
+            }
+          }
+          this.results = merged;
+          this.hiddenCount = this.hiddenCount + hiddenAdded;
+          if (this.source === 'github' && page.total > this.totalCount) {
+            this.totalCount = page.total;
+          }
         }
-        this.results = merged;
-        mergedCount = merged.length;
-        if (this.source === 'github' && page.total > this.totalCount) {
-          this.totalCount = page.total;
+        this.pageOffset = this.pageOffset + raw.length;
+        this.totalShown = this.pageOffset;
+        const rawFetched: number = this.results.length + this.hiddenCount;
+        const hitPageLimit: boolean = this.totalCount > 0 && rawFetched >= this.totalCount;
+        const hitApiCap: boolean = rawFetched >= 1000;
+        this.endReached = raw.length < 20 || hitPageLimit || hitApiCap;
+        rounds++;
+        if (visibleAdded >= 8 || this.endReached || blocked.length === 0) {
+          break;
         }
       }
-      this.pageOffset = this.pageOffset + list.length;
-      this.totalShown = this.pageOffset;
-      const hitPageLimit: boolean = this.totalCount > 0 && mergedCount >= this.totalCount;
-      const hitApiCap: boolean = mergedCount >= 1000;
-      this.endReached = list.length < 20 || hitPageLimit || hitApiCap;
       this.searched = true;
       this.errorMsg = '';
     } catch (e) {
@@ -140,13 +211,14 @@ export struct SearchView {
   }
 
   private resultSummary(): string {
-    if (this.totalCount > this.results.length) {
-      return 'GitHub 共找到 ' + formatCount(this.totalCount) + ' 个仓库，已加载 ' + this.results.length.toString() + ' 个';
+    const hiddenSuffix: string = this.hiddenCount > 0 ? '（已屏蔽 ' + this.hiddenCount.toString() + ' 个）' : '';
+    if (this.totalCount > this.results.length + this.hiddenCount) {
+      return 'GitHub 共找到 ' + formatCount(this.totalCount) + ' 个仓库，已加载 ' + this.results.length.toString() + ' 个' + hiddenSuffix;
     }
     if (this.source === 'github' && this.totalCount > 0) {
-      return 'GitHub 共找到 ' + formatCount(this.totalCount) + ' 个仓库，已全部加载';
+      return 'GitHub 共找到 ' + formatCount(this.totalCount) + ' 个仓库，已全部加载' + hiddenSuffix;
     }
-    return '共加载 ' + this.results.length.toString() + ' 个仓库';
+    return '共加载 ' + this.results.length.toString() + ' 个仓库' + hiddenSuffix;
   }
 
   build() {
@@ -295,13 +367,34 @@ export struct SearchView {
         .justifyContent(FlexAlign.Center)
       } else if (this.searched && !this.loading && this.results.length === 0 && this.errorMsg === '') {
         Column() {
-          Text('没有找到相关仓库')
-            .fontSize(15)
-            .fontColor($r('app.color.text_dim'))
-          Text('换个关键词试试')
-            .fontSize(12)
-            .fontColor($r('app.color.text_dim'))
-            .margin({ top: 6 })
+          if (this.hiddenCount > 0) {
+            Text('结果已全部屏蔽')
+              .fontSize(15)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text'))
+            Text('搜索到的 ' + this.hiddenCount.toString() + ' 个仓库都命中了屏蔽关键词')
+              .fontSize(12)
+              .fontColor($r('app.color.text_dim'))
+              .margin({ top: 6 })
+            Button('到设置调整屏蔽关键词')
+              .fontSize(13)
+              .fontColor($r('app.color.accent'))
+              .backgroundColor($r('app.color.card_light'))
+              .height(36)
+              .borderRadius(18)
+              .margin({ top: 12 })
+              .onClick(() => {
+                this.onOpenSettings();
+              })
+          } else {
+            Text('没有找到相关仓库')
+              .fontSize(15)
+              .fontColor($r('app.color.text_dim'))
+            Text('换个关键词试试')
+              .fontSize(12)
+              .fontColor($r('app.color.text_dim'))
+              .margin({ top: 6 })
+          }
         }
         .width('100%')
         .layoutWeight(1)

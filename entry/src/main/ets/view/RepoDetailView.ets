@@ -432,7 +432,7 @@ export struct RepoDetailView {
         // 翻译工具栏
         Column() {
           Row() {
-            Text('自动翻译成中文（本地离线）')
+            Text('自动翻译成中文（智能翻译）')
               .fontSize(14)
               .fontColor($r('app.color.text'))
               .layoutWeight(1)
@@ -445,7 +445,7 @@ export struct RepoDetailView {
           .width('100%')
           .alignItems(VerticalAlign.Center)
 
-          Text('使用应用内置离线词库翻译，不联网、不会限流；技术名词保留原文。')
+          Text('优先使用在线神经翻译，语句更通顺；译文缓存在本地，同一说明不会重复请求；断网或服务不可用时自动使用内置本地词库。')
             .fontSize(11)
             .fontColor($r('app.color.text_dim'))
             .width('100%')
@@ -458,8 +458,8 @@ export struct RepoDetailView {
                 .height(18)
                 .color($r('app.color.accent'))
               Text(this.translateTotal > 0
-                ? '正在本地翻译… ' + this.translateDone.toString() + ' / ' + this.translateTotal.toString() + ' 段'
-                : '正在读取本地词库…')
+                ? '正在翻译… ' + this.translateDone.toString() + ' / ' + this.translateTotal.toString() + ' 批'
+                : '正在准备翻译…')
                 .fontSize(12)
                 .fontColor($r('app.color.accent'))
                 .margin({ left: 8 })
@@ -500,7 +500,7 @@ export struct RepoDetailView {
             .alignItems(VerticalAlign.Center)
           } else if (this.translated !== '') {
             Row() {
-              Text(this.showOriginal ? '当前显示：原文' : '已本地离线翻译为中文（不联网、无次数限制）')
+              Text(this.showOriginal ? '当前显示：原文' : '已翻译为中文（译文已缓存到本地）')
                 .fontSize(12)
                 .fontColor($r('app.color.ok'))
                 .layoutWeight(1)

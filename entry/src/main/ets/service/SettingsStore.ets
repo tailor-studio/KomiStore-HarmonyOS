@@ -30,6 +30,7 @@ export class SettingsStore {
           autoMode: parsed.autoMode === undefined ? d.autoMode : parsed.autoMode,
           selectedMirrorId: parsed.selectedMirrorId === undefined ? d.selectedMirrorId : parsed.selectedMirrorId,
           customProxies: parsed.customProxies === undefined ? d.customProxies : parsed.customProxies,
+          blockedKeywords: parsed.blockedKeywords === undefined ? d.blockedKeywords : parsed.blockedKeywords,
           themeMode: parsed.themeMode === undefined || parsed.themeMode === '' ? d.themeMode : parsed.themeMode
         };
       }

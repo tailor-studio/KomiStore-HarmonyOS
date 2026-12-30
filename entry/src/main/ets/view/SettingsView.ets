@@ -57,10 +57,27 @@ export struct SettingsView {
   onClearData: () => void = () => {
   };
   @State customText: string = '';
+  @State blockedText: string = '';
   @State confirmClear: boolean = false;
 
   aboutToAppear(): void {
     this.customText = this.settings.customProxies;
+    this.blockedText = this.settings.blockedKeywords === undefined ? '' : this.settings.blockedKeywords;
+  }
+
+  private countBlocked(text: string): number {
+    if (text === undefined || text === '') {
+      return 0;
+    }
+    const parts: string[] = text.split(/[\r\n,，;；]+/);
+    const out: string[] = [];
+    for (let i = 0; i < parts.length; i++) {
+      const k: string = parts[i].trim().toLowerCase();
+      if (k !== '' && out.indexOf(k) < 0) {
+        out.push(k);
+      }
+    }
+    return out.length;
   }
 
   private mirrors(): MirrorDef[] {
@@ -230,6 +247,80 @@ export struct SettingsView {
                 this.onGithubLogout();
               })
           }
+        }
+        .width('100%')
+        .padding(16)
+        .backgroundColor($r('app.color.card'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.border') })
+        .alignItems(HorizontalAlign.Start)
+        .margin({ bottom: 14 })
+
+        // ===== 搜索屏蔽关键词 =====
+        Column() {
+          Text('搜索屏蔽关键词')
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text'))
+            .width('100%')
+          Text('搜索结果里的仓库名、作者、描述或标签包含以下关键词时自动隐藏，不显示在搜索列表中。每行一个，也支持用中文/英文逗号或分号分隔；留空则不过滤。')
+            .fontSize(12)
+            .fontColor($r('app.color.text_dim'))
+            .margin({ top: 3 })
+            .width('100%')
+            .lineHeight(17)
+          TextArea({
+            placeholder: '每行一个屏蔽关键词',
+            text: this.blockedText
+          })
+            .placeholderColor($r('app.color.text_dim'))
+            .fontColor($r('app.color.text'))
+            .fontSize(13)
+            .backgroundColor($r('app.color.card_light'))
+            .width('100%')
+            .height(88)
+            .borderRadius(14)
+            .margin({ top: 10 })
+            .onChange((value: string) => {
+              this.blockedText = value;
+            })
+          Text('当前已填写 ' + this.countBlocked(this.blockedText).toString() + ' 个屏蔽关键词')
+            .fontSize(11)
+            .fontColor($r('app.color.text_dim'))
+            .width('100%')
+            .margin({ top: 6 })
+          Row() {
+            Button('保存屏蔽关键词')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.on_accent'))
+              .backgroundColor($r('app.color.accent'))
+              .height(40)
+              .borderRadius(20)
+              .layoutWeight(1)
+              .onClick(() => {
+                const s: Settings = cloneSettings(this.settings);
+                s.blockedKeywords = this.blockedText;
+                this.onChange(s);
+                this.onToast('已保存 ' + this.countBlocked(this.blockedText).toString() + ' 个屏蔽关键词，搜索将立即生效');
+              })
+            Button('清空')
+              .fontSize(14)
+              .fontColor($r('app.color.text'))
+              .backgroundColor($r('app.color.card_light'))
+              .height(40)
+              .borderRadius(20)
+              .margin({ left: 10 })
+              .onClick(() => {
+                this.blockedText = '';
+                const s: Settings = cloneSettings(this.settings);
+                s.blockedKeywords = '';
+                this.onChange(s);
+                this.onToast('已清空屏蔽关键词，搜索不再过滤');
+              })
+          }
+          .width('100%')
+          .margin({ top: 10 })
         }
         .width('100%')
         .padding(16)
@@ -658,7 +749,7 @@ export struct SettingsView {
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text'))
             .width('100%')
-          Text('Komi 下载（Komi Store 鸿蒙版）1.4.4')
+          Text('Komi 下载（Komi Store 鸿蒙版）1.4.7')
             .fontSize(12)
             .fontColor($r('app.color.text_dim'))
             .margin({ top: 6 })

@@ -1102,8 +1102,12 @@ struct Index {
       Stack() {
         SearchView({
           githubToken: this.ghToken,
+          blockedKeywordsText: this.settings.blockedKeywords,
           onOpen: (repo: Repo) => {
             this.openDetail(repo);
+          },
+          onOpenSettings: () => {
+            this.tab = 2;
           }
         })
           .width('100%')

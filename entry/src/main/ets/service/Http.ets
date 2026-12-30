@@ -127,6 +127,26 @@ export class Http {
     return Http.request(http.RequestMethod.GET, url, {}, '', timeoutMs);
   }
 
+  /** 直接使用系统 DNS 获取文本（不先走公共 DNS），用于翻译等非 GitHub 域名，避免多等一次解析超时 */
+  static async getTextDirect(url: string, timeoutMs: number): Promise<HttpTextResult> {
+    const resp: http.HttpResponse = await Http.send(http.RequestMethod.GET, url, Http.baseHeaders(), '', timeoutMs, false);
+    return Http.parseText(resp);
+  }
+
+  /** 直接使用系统 DNS 发送 JSON POST，可覆盖 User-Agent 等请求头（翻译接口要求浏览器 UA） */
+  static async postJsonDirect(url: string, body: string, headers: Record<string, string>,
+    timeoutMs: number): Promise<HttpTextResult> {
+    const merged: Record<string, string> = Http.baseHeaders();
+    for (const key of Object.keys(headers)) {
+      merged[key] = headers[key];
+    }
+    if (merged['Content-Type'] === undefined || merged['Content-Type'] === '') {
+      merged['Content-Type'] = 'application/json; charset=utf-8';
+    }
+    const resp: http.HttpResponse = await Http.send(http.RequestMethod.POST, url, merged, body, timeoutMs, false);
+    return Http.parseText(resp);
+  }
+
   /** 探测地址是否可用，返回 HTTP 状态码与耗时；status 为 0 表示连接失败或超时 */
   static async probe(url: string, timeoutMs: number): Promise<ProbeResult> {
     const start: number = Date.now();

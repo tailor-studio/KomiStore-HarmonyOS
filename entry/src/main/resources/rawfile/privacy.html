@@ -93,6 +93,7 @@
     <li><strong>Komi 开源公开只读后端（api.github-store.org）</strong>：用于在 GitHub 官方搜索接口不可用或限流时提供搜索兜底，以及获取 Release 资源列表与 README。</li>
     <li><strong>镜像加速线路（第三方社区代理及你自定义的代理）</strong>：当你开启「下载镜像加速」并选择某条线路时，测速与下载请求会发送到该线路，线路运营方可能看到被加速的 GitHub 文件地址和你的网络 IP。你可以随时在设置中关闭镜像加速改为直连 GitHub，或清空自定义代理。</li>
     <li><strong>jsDelivr CDN（cdn.jsdelivr.net）</strong>：仅用于在更新在线线路列表时作为备用拉取地址。</li>
+    <li><strong>README 翻译服务（edge.microsoft.com、clients5.google.com、api.mymemory.translated.net）</strong>：仅当你开启「自动翻译成中文」或点击「翻译」时，README 中的英文正文会发送给翻译服务以生成通顺的中文；行内代码、链接地址、HTML 标签与已有中文会先替换为占位符或保持原样，不参与翻译。译文缓存在本机应用沙箱，同一说明不会重复请求；断网或服务不可用时自动改用内置离线词库，不发送任何内容。</li>
   </ul>
   <p>除上述为实现功能所必需的请求外，我们不会向任何第三方出售、出租或分享你的个人信息。</p>
 

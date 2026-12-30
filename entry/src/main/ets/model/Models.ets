@@ -193,6 +193,8 @@ export interface Settings {
   selectedMirrorId: string;
   /** 用户自定义代理，每行一个，支持 {url} 或 {ghpath} 占位符 */
   customProxies: string;
+  /** 搜索屏蔽关键词，每行或逗号分隔一个；仓库名、作者、描述、标签命中时隐藏 */
+  blockedKeywords: string;
   /** 外观主题：system=跟随系统，light=浅色，dark=深色 */
   themeMode: string;
 }
@@ -326,6 +328,7 @@ export function defaultSettings(): Settings {
     autoMode: true,
     selectedMirrorId: 'gh-proxy.com',
     customProxies: '',
+    blockedKeywords: '中共\n共产党',
     themeMode: 'system'
   };
 }
@@ -336,6 +339,7 @@ export function cloneSettings(s: Settings): Settings {
     autoMode: s.autoMode,
     selectedMirrorId: s.selectedMirrorId,
     customProxies: s.customProxies,
+    blockedKeywords: s.blockedKeywords === undefined ? defaultSettings().blockedKeywords : s.blockedKeywords,
     themeMode: s.themeMode === undefined || s.themeMode === '' ? 'system' : s.themeMode
   };
 }

@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "app.komistore.harmony",
     "vendor": "komi-harmony",
-    "versionCode": 1004004,
-    "versionName": "1.4.4",
+    "versionCode": 1004007,
+    "versionName": "1.4.7",
     "icon": "$media:layered_image",
     "label": "$string:app_name"
   }
